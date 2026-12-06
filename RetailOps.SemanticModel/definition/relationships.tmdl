@@ -1,0 +1,25 @@
+relationship FactSales_SalesDate_DimDate
+	fromColumn: FactSales.SalesDate
+	toColumn: DimDate.Date
+
+relationship FactSales_Product_DimProduct
+	fromColumn: FactSales.ProductID
+	toColumn: DimProduct.ProductID
+
+relationship FactSales_Customer_DimCustomer
+	fromColumn: FactSales.CustomerID
+	toColumn: DimCustomer.CustomerID
+
+relationship FactSales_Store_DimStore
+	fromColumn: FactSales.StoreID
+	toColumn: DimStore.StoreID
+
+relationship FactReturns_Sales_FactSales
+	fromColumn: FactReturns.SalesID
+	toColumn: FactSales.SalesID
+
+relationship FactReturns_ReturnDate_DimDate
+	isActive: false
+	fromColumn: FactReturns.ReturnDate
+	toColumn: DimDate.Date
+

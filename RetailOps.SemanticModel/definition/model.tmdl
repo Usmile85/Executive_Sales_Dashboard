@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["p_SourceFolder","stg_Sales_Raw","stg_Sales_Clean","stg_Product_Raw","stg_Product_Clean","stg_Customer_Raw","stg_Customer_Clean","stg_Store_Raw","stg_Store_Clean","stg_Returns_Raw","stg_Returns_Clean","DimProduct","DimCustomer","DimStore","FactSales","DimDate","FactReturns"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table FactSales
+ref table FactReturns
+ref table DimDate
+ref table DimProduct
+ref table DimCustomer
+ref table DimStore
+ref table 'Profit Bridge'
+
+ref cultureInfo en-US
+

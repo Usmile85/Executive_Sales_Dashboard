@@ -1,0 +1,176 @@
+/// Calendar dimension. SalesDate is the active role; ReturnDate is a separate inactive role.
+table DimDate
+	lineageTag: a1c7a13e-35fc-5aed-bf50-beedad802c82
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isUnique
+		isKey
+		isNullable: false
+		formatString: yyyy-MM-dd
+		lineageTag: 77536d17-2adb-59c0-b2d7-70450ee3b18c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		lineageTag: c150620d-fda3-545e-bf91-cbbce0149a0e
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Quarter Number'
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: 3637b579-d5df-5228-8b38-c9c394f78efa
+		summarizeBy: none
+		sourceColumn: Quarter Number
+
+	column Quarter
+		dataType: string
+		isNullable: false
+		lineageTag: aa1a22d4-0552-5f43-991c-ce76142b3cef
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: 'Quarter Number'
+
+	column 'Year Quarter Number'
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: e87371fb-151c-5351-bab7-338498285d91
+		summarizeBy: none
+		sourceColumn: Year Quarter Number
+
+	column 'Year Quarter'
+		dataType: string
+		isNullable: false
+		lineageTag: e2e8a5d5-4592-5b52-944b-10a996e96c7f
+		summarizeBy: none
+		sourceColumn: Year Quarter
+		sortByColumn: 'Year Quarter Number'
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: 1922bae1-59d3-5ef4-b922-a7ed7d328a68
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column Month
+		dataType: string
+		isNullable: false
+		lineageTag: ba6ec131-0902-5927-9b65-f7015434948a
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Short'
+		dataType: string
+		isNullable: false
+		lineageTag: e173532f-2911-57c2-903b-34d1cfc62cc9
+		summarizeBy: none
+		sourceColumn: Month Short
+		sortByColumn: 'Month Number'
+
+	column 'Year Month Number'
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: 92321678-7497-59ca-a6f2-1ea58f9a2174
+		summarizeBy: none
+		sourceColumn: Year Month Number
+
+	column 'Year Month'
+		dataType: string
+		isNullable: false
+		lineageTag: a259bf1a-8ef8-5809-a4f4-08a52f4a057a
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Number'
+
+	column 'Day of Month'
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		lineageTag: 27934d70-ebfa-576e-a4a1-74e990a5b56a
+		summarizeBy: none
+		sourceColumn: Day of Month
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: 1ed9c69d-e908-5d02-8b48-4e4e922a78ca
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+	column Weekday
+		dataType: string
+		isNullable: false
+		lineageTag: 61b359e2-8962-5592-9677-f6b5f47a8f05
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
+
+	column 'Is Weekend'
+		dataType: boolean
+		isNullable: false
+		lineageTag: 5f389219-7789-5f55-b2e0-0d246d5a659b
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+	/// Short month and year label, e.g. "Jan 2025"; sorts chronologically.
+	column 'Month Year' = FORMAT(DimDate[Date], "mmm yyyy")
+		dataType: string
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d01
+		summarizeBy: none
+		sortByColumn: 'Year Month Number'
+
+	/// TRUE for dates up to the last sales date. Used to stop trend visuals at the end of the sales data (returns extend the calendar into 2026).
+	column 'Is Sales Period' = DimDate[Date] <= MAX(FactSales[SalesDate])
+		dataType: boolean
+		isHidden
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d02
+		summarizeBy: none
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    // Generated calendar: contiguous daily dates covering every date column that relates to it.
+				    StartDate = Date.StartOfYear(List.Min({List.Min(stg_Sales_Clean[SalesDate]), List.Min(stg_Returns_Clean[ReturnDate])})),
+				    EndDate = Date.EndOfYear(List.Max({List.Max(stg_Sales_Clean[SalesDate]), List.Max(stg_Returns_Clean[ReturnDate])})),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    AsTable = Table.RenameColumns(Table.FromList(Dates, Splitter.SplitByNothing(), {"Value"}), {{"Value", "Date"}}),
+				    TypedDate = Table.TransformColumnTypes(AsTable, {{"Date", type date}}),
+				    Add0 = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+				    Add1 = Table.AddColumn(Add0, "Quarter Number", each Date.QuarterOfYear([Date]), Int64.Type),
+				    Add2 = Table.AddColumn(Add1, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    Add3 = Table.AddColumn(Add2, "Year Quarter Number", each Date.Year([Date]) * 10 + Date.QuarterOfYear([Date]), Int64.Type),
+				    Add4 = Table.AddColumn(Add3, "Year Quarter", each Text.From(Date.Year([Date])) & " Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    Add5 = Table.AddColumn(Add4, "Month Number", each Date.Month([Date]), Int64.Type),
+				    Add6 = Table.AddColumn(Add5, "Month", each Date.MonthName([Date], "en-US"), type text),
+				    Add7 = Table.AddColumn(Add6, "Month Short", each Text.Start(Date.MonthName([Date], "en-US"), 3), type text),
+				    Add8 = Table.AddColumn(Add7, "Year Month Number", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    Add9 = Table.AddColumn(Add8, "Year Month", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
+				    Add10 = Table.AddColumn(Add9, "Day of Month", each Date.Day([Date]), Int64.Type),
+				    Add11 = Table.AddColumn(Add10, "Weekday Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    Add12 = Table.AddColumn(Add11, "Weekday", each Date.DayOfWeekName([Date], "en-US"), type text),
+				    Add13 = Table.AddColumn(Add12, "Is Weekend", each Date.DayOfWeek([Date], Day.Monday) >= 5, type logical)
+				in
+				    Add13
+
+	annotation PBI_ResultType = Table
+

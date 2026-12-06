@@ -1,0 +1,152 @@
+/// Folder containing the source files.
+expression p_SourceFolder = "C:\PowerBI_Development_Factory\Projects\Retail_Operations\Data\Raw" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 3ba9c022-6585-5469-a608-fd4d3f708cd4
+
+	annotation PBI_ResultType = Text
+
+/// Staging query (staging_raw).
+expression stg_Sales_Raw =
+		let
+		    // Raw load: every column stays text so no value is altered or dropped by type inference.
+		    Source = Csv.Document(File.Contents(p_SourceFolder & "\FactSales.csv"), [Delimiter = ",", Columns = 14, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    AllText = Table.TransformColumnTypes(PromotedHeaders, {{"SalesID", type text}, {"SalesDate", type text}, {"ProductID", type text}, {"CustomerID", type text}, {"StoreID", type text}, {"Quantity", type text}, {"UnitPriceNGN", type text}, {"DiscountRate", type text}, {"GrossSalesNGN", type text}, {"DiscountAmountNGN", type text}, {"NetSalesNGN", type text}, {"CostAmountNGN", type text}, {"PaymentMethod", type text}, {"SalesChannel", type text}})
+		in
+		    AllText
+	lineageTag: bc4dc9a5-892c-5b08-ad99-0733ec9ddb09
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_clean).
+expression stg_Sales_Clean =
+		let
+		    // Text hygiene: NBSP to space, control characters removed, trimmed, repeated spaces collapsed, empty text to null.
+		    // No source rows are removed.
+		    Source = stg_Sales_Raw,
+		    CleanText = (t as nullable text) as nullable text => if t = null then null else let a = Text.Trim(Text.Clean(Text.Replace(t, Character.FromNumber(160), " "))), b = Text.Combine(List.Select(Text.Split(a, " "), each _ <> ""), " ") in if b = "" then null else b,
+		    CleanedText = Table.TransformColumns(Source, {{"SalesID", CleanText, type nullable text}, {"ProductID", CleanText, type nullable text}, {"CustomerID", CleanText, type nullable text}, {"StoreID", CleanText, type nullable text}, {"PaymentMethod", CleanText, type nullable text}, {"SalesChannel", CleanText, type nullable text}}),
+		    Dates = Table.TransformColumns(CleanedText, {{"SalesDate", each if _ = null then null else Date.FromText(_, [Format = "yyyy-MM-dd", Culture = "en-US"]), type nullable date}}),
+		    Numbers = Table.TransformColumns(Dates, {{"Quantity", each if _ = null then null else Number.FromText(_, "en-US"), Int64.Type}, {"UnitPriceNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}, {"DiscountRate", each if _ = null then null else Number.FromText(_, "en-US"), type number}, {"GrossSalesNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}, {"DiscountAmountNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}, {"NetSalesNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}, {"CostAmountNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}}),
+		    Sorted = Table.Sort(Numbers, {{"SalesID", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 56a95a26-5830-56db-b3b8-866a860fdc95
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_raw).
+expression stg_Product_Raw =
+		let
+		    // Raw load: every column stays text so no value is altered or dropped by type inference.
+		    Source = Csv.Document(File.Contents(p_SourceFolder & "\DimProduct.csv"), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    AllText = Table.TransformColumnTypes(PromotedHeaders, {{"ProductID", type text}, {"ProductName", type text}, {"Category", type text}, {"Subcategory", type text}, {"UnitCostNGN", type text}, {"UnitPriceNGN", type text}, {"Brand", type text}, {"IsActive", type text}})
+		in
+		    AllText
+	lineageTag: 874e3a40-be62-50a2-9ec1-aa11b8f61e88
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_clean).
+expression stg_Product_Clean =
+		let
+		    // Text hygiene: NBSP to space, control characters removed, trimmed, repeated spaces collapsed, empty text to null.
+		    // No source rows are removed.
+		    Source = stg_Product_Raw,
+		    CleanText = (t as nullable text) as nullable text => if t = null then null else let a = Text.Trim(Text.Clean(Text.Replace(t, Character.FromNumber(160), " "))), b = Text.Combine(List.Select(Text.Split(a, " "), each _ <> ""), " ") in if b = "" then null else b,
+		    CleanedText = Table.TransformColumns(Source, {{"ProductID", CleanText, type nullable text}, {"ProductName", CleanText, type nullable text}, {"Category", CleanText, type nullable text}, {"Subcategory", CleanText, type nullable text}, {"Brand", CleanText, type nullable text}, {"IsActive", CleanText, type nullable text}}),
+		    Numbers = Table.TransformColumns(CleanedText, {{"UnitCostNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}, {"UnitPriceNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}}),
+		    Sorted = Table.Sort(Numbers, {{"ProductID", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: e7ac6133-0540-5399-b310-2d7ba4869085
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_raw).
+expression stg_Customer_Raw =
+		let
+		    // Raw load: every column stays text so no value is altered or dropped by type inference.
+		    Source = Csv.Document(File.Contents(p_SourceFolder & "\DimCustomer.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    AllText = Table.TransformColumnTypes(PromotedHeaders, {{"CustomerID", type text}, {"CustomerName", type text}, {"Segment", type text}, {"State", type text}, {"JoinDate", type text}})
+		in
+		    AllText
+	lineageTag: 6818aa01-b1ff-54aa-aa1b-9f5ff29a1be2
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_clean).
+expression stg_Customer_Clean =
+		let
+		    // Text hygiene: NBSP to space, control characters removed, trimmed, repeated spaces collapsed, empty text to null.
+		    // No source rows are removed.
+		    Source = stg_Customer_Raw,
+		    CleanText = (t as nullable text) as nullable text => if t = null then null else let a = Text.Trim(Text.Clean(Text.Replace(t, Character.FromNumber(160), " "))), b = Text.Combine(List.Select(Text.Split(a, " "), each _ <> ""), " ") in if b = "" then null else b,
+		    CleanedText = Table.TransformColumns(Source, {{"CustomerID", CleanText, type nullable text}, {"CustomerName", CleanText, type nullable text}, {"Segment", CleanText, type nullable text}, {"State", CleanText, type nullable text}}),
+		    Dates = Table.TransformColumns(CleanedText, {{"JoinDate", each if _ = null then null else Date.FromText(_, [Format = "yyyy-MM-dd", Culture = "en-US"]), type nullable date}}),
+		    Sorted = Table.Sort(Dates, {{"CustomerID", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 68f3bec9-9716-5119-80fe-9eab628c97ee
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_raw).
+expression stg_Store_Raw =
+		let
+		    // Raw load: every column stays text so no value is altered or dropped by type inference.
+		    Source = Csv.Document(File.Contents(p_SourceFolder & "\DimStore.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    AllText = Table.TransformColumnTypes(PromotedHeaders, {{"StoreID", type text}, {"StoreName", type text}, {"State", type text}, {"Region", type text}, {"StoreType", type text}})
+		in
+		    AllText
+	lineageTag: 2c29b8c9-b1fc-54ec-ab7f-e6676e6c67d6
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_clean).
+expression stg_Store_Clean =
+		let
+		    // Text hygiene: NBSP to space, control characters removed, trimmed, repeated spaces collapsed, empty text to null.
+		    // No source rows are removed.
+		    Source = stg_Store_Raw,
+		    CleanText = (t as nullable text) as nullable text => if t = null then null else let a = Text.Trim(Text.Clean(Text.Replace(t, Character.FromNumber(160), " "))), b = Text.Combine(List.Select(Text.Split(a, " "), each _ <> ""), " ") in if b = "" then null else b,
+		    CleanedText = Table.TransformColumns(Source, {{"StoreID", CleanText, type nullable text}, {"StoreName", CleanText, type nullable text}, {"State", CleanText, type nullable text}, {"Region", CleanText, type nullable text}, {"StoreType", CleanText, type nullable text}}),
+		    Sorted = Table.Sort(CleanedText, {{"StoreID", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 0976c938-802b-5470-946b-8a78db701ad2
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_raw).
+expression stg_Returns_Raw =
+		let
+		    // Raw load: every column stays text so no value is altered or dropped by type inference.
+		    Source = Csv.Document(File.Contents(p_SourceFolder & "\FactReturns.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    AllText = Table.TransformColumnTypes(PromotedHeaders, {{"ReturnID", type text}, {"SalesID", type text}, {"ReturnDate", type text}, {"QuantityReturned", type text}, {"RefundAmountNGN", type text}, {"ReturnReason", type text}, {"ReturnStatus", type text}})
+		in
+		    AllText
+	lineageTag: 8f663cdd-4a38-5a76-b31d-52936f92527f
+
+	annotation PBI_ResultType = Table
+
+/// Staging query (staging_clean).
+expression stg_Returns_Clean =
+		let
+		    // Text hygiene: NBSP to space, control characters removed, trimmed, repeated spaces collapsed, empty text to null.
+		    // No source rows are removed.
+		    Source = stg_Returns_Raw,
+		    CleanText = (t as nullable text) as nullable text => if t = null then null else let a = Text.Trim(Text.Clean(Text.Replace(t, Character.FromNumber(160), " "))), b = Text.Combine(List.Select(Text.Split(a, " "), each _ <> ""), " ") in if b = "" then null else b,
+		    CleanedText = Table.TransformColumns(Source, {{"ReturnID", CleanText, type nullable text}, {"SalesID", CleanText, type nullable text}, {"ReturnReason", CleanText, type nullable text}, {"ReturnStatus", CleanText, type nullable text}}),
+		    Dates = Table.TransformColumns(CleanedText, {{"ReturnDate", each if _ = null then null else Date.FromText(_, [Format = "yyyy-MM-dd", Culture = "en-US"]), type nullable date}}),
+		    Numbers = Table.TransformColumns(Dates, {{"QuantityReturned", each if _ = null then null else Number.FromText(_, "en-US"), Int64.Type}, {"RefundAmountNGN", each if _ = null then null else Number.FromText(_, "en-US"), Currency.Type}}),
+		    Sorted = Table.Sort(Numbers, {{"ReturnID", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 221e94a4-e5cb-52a7-a20a-962a445066f6
+
+	annotation PBI_ResultType = Table
+

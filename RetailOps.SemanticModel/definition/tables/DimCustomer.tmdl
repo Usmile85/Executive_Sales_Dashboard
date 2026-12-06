@@ -1,0 +1,86 @@
+/// Customer dimension - one row per CustomerID.
+table DimCustomer
+	lineageTag: 543bc4ef-ba6f-574e-be33-4789cff24a34
+
+	column CustomerID
+		dataType: string
+		isUnique
+		isKey
+		isNullable: false
+		lineageTag: ad3981d5-1418-50cd-a709-efa00ac1e898
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column CustomerName
+		dataType: string
+		isNullable: false
+		lineageTag: bc5f6185-a468-5868-a7db-fe1c021d9f6c
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+	column Segment
+		dataType: string
+		isNullable: false
+		lineageTag: 06832134-45a8-52e8-b828-00d21f623fcf
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column State
+		dataType: string
+		isNullable: false
+		lineageTag: 3ca69c16-0aee-55e2-b1b6-0a8379ebd93e
+		summarizeBy: none
+		sourceColumn: State
+
+	column JoinDate
+		dataType: dateTime
+		isNullable: false
+		formatString: yyyy-MM-dd
+		lineageTag: 642d0727-0669-5345-9aa1-df466673c0c2
+		summarizeBy: none
+		sourceColumn: JoinDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Lifetime net sales of the customer across all data (no context transition, so no circular dependency).
+	column 'Lifetime Net Sales' =
+			VAR _id = DimCustomer[CustomerID]
+			RETURN
+			    SUMX(FILTER(FactSales, FactSales[CustomerID] = _id), FactSales[NetSalesNGN])
+		dataType: decimal
+		isHidden
+		formatString: "₦"#,0
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d03
+		summarizeBy: none
+
+	/// 1 = top 20% of customers by lifetime net sales, 2 = next 30%, 3 = remaining 50%.
+	column 'Value Tier Order' =
+			VAR _rank = RANKX(DimCustomer, DimCustomer[Lifetime Net Sales], , DESC, SKIP)
+			VAR _n = COUNTROWS(DimCustomer)
+			RETURN
+			    IF(_rank <= _n * 0.2, 1, IF(_rank <= _n * 0.5, 2, 3))
+		dataType: int64
+		isHidden
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d04
+		summarizeBy: none
+
+	/// Customer value segmentation based on lifetime net sales rank.
+	column 'Value Tier' = SWITCH(DimCustomer[Value Tier Order], 1, "Top 20%", 2, "Next 30%", "Bottom 50%")
+		dataType: string
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d05
+		summarizeBy: none
+		sortByColumn: 'Value Tier Order'
+
+	partition DimCustomer = m
+		mode: import
+		source =
+				let
+				    Source = stg_Customer_Clean,
+				    Selected = Table.SelectColumns(Source, {"CustomerID", "CustomerName", "Segment", "State", "JoinDate"}),
+				    Distinct = Table.Distinct(Selected),
+				    Sorted = Table.Sort(Distinct, {{"CustomerID", Order.Ascending}, {"CustomerName", Order.Ascending}, {"Segment", Order.Ascending}, {"State", Order.Ascending}, {"JoinDate", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

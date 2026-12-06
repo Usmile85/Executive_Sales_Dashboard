@@ -1,0 +1,855 @@
+/// Sales fact - one row per sales transaction line (SalesID).
+table FactSales
+	lineageTag: d5de3ab7-0f10-51c0-8d5f-382eeecb7c91
+
+	/// Net sales (gross sales less discounts), NGN. Labelled 'Net Sales' on the report. Sales and refunds are reported separately.
+	measure 'Total Sales' = SUM(FactSales[NetSalesNGN])
+		formatString: "₦"#,0
+		displayFolder: 01 Sales
+		lineageTag: 5a6c7917-2744-5452-897e-3eb37068095b
+
+	/// Gross sales before discount (Quantity x Unit Price), NGN.
+	measure 'Gross Sales' = SUM(FactSales[GrossSalesNGN])
+		formatString: "₦"#,0
+		displayFolder: 01 Sales
+		lineageTag: 65819ce4-53b1-5914-b47b-6cb5ebbaedfe
+
+	/// Total discount given, NGN.
+	measure 'Discount Amount' = SUM(FactSales[DiscountAmountNGN])
+		formatString: "₦"#,0
+		displayFolder: 01 Sales
+		lineageTag: c0b4860a-fef9-527c-b170-6f504580f1f9
+
+	/// Discount amount as a share of gross sales.
+	measure 'Discount Rate %' = DIVIDE([Discount Amount], [Gross Sales])
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: 0e0135ca-d9ed-5cd0-874e-14db3d3c4710
+
+	/// Share of net sales within the current visual selection (all visible items = 100%).
+	measure 'Sales Share %' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED()))
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: 28e3118e-8eef-5a89-8e2d-f9bf96448e85
+
+	/// Share of net sales across the selected product scope.
+	measure 'Category Share %' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(DimProduct)))
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: af42c986-852c-5baf-9a9f-0a59c75b1d84
+
+	/// Share of net sales made through the Online channel.
+	measure 'Online Sales Share %' = DIVIDE(CALCULATE([Total Sales], KEEPFILTERS(FactSales[SalesChannel] = "Online")), [Total Sales])
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: 31d26711-b5ca-57b4-9b8f-bdbc852c143b
+
+	/// Total cost of goods sold, NGN.
+	measure 'Cost of Sales' = SUM(FactSales[CostAmountNGN])
+		formatString: "₦"#,0
+		displayFolder: 02 Profitability
+		lineageTag: 454afae1-1060-5546-ab75-85c447abde6a
+
+	/// Net sales minus cost of sales, NGN.
+	measure 'Gross Profit' = [Total Sales] - [Cost of Sales]
+		formatString: "₦"#,0
+		displayFolder: 02 Profitability
+		lineageTag: 2c43c6a6-8a94-5101-9523-0b2b1755f314
+
+	/// Gross profit as a share of net sales.
+	measure 'Gross Profit Margin' = DIVIDE([Gross Profit], [Total Sales])
+		formatString: 0.0%
+		displayFolder: 02 Profitability
+		lineageTag: 1c4d2507-6bc5-59e6-b0f0-dc99db8b7df7
+
+	/// Average gross profit per sales transaction, NGN.
+	measure 'Gross Profit per Transaction' = DIVIDE([Gross Profit], [Sales Transactions])
+		formatString: "₦"#,0
+		displayFolder: 02 Profitability
+		lineageTag: 6d0e292b-7fdc-5a52-b0b7-043982b35f88
+
+	/// Signed steps for the gross sales to gross profit waterfall; the total equals Gross Profit.
+	measure 'Profit Bridge Value' =
+			VAR _step = SELECTEDVALUE('Profit Bridge'[Step])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        NOT ISINSCOPE('Profit Bridge'[Step]), [Gross Profit],
+			        _step = "Gross Sales", [Gross Sales],
+			        _step = "Discounts", -[Discount Amount],
+			        _step = "Cost of Sales", -[Cost of Sales]
+			    )
+		formatString: "₦"#,0
+		displayFolder: 02 Profitability
+		lineageTag: 59398919-6690-542c-a76a-79f770dc5a5c
+
+	/// Distinct sales transactions.
+	measure 'Sales Transactions' = DISTINCTCOUNT(FactSales[SalesID])
+		formatString: #,0
+		displayFolder: 03 Volume & Basket
+		lineageTag: cd6ad1c4-eeec-52c7-8165-1881a9ccb7ee
+
+	/// Total units sold.
+	measure 'Units Sold' = SUM(FactSales[Quantity])
+		formatString: #,0
+		displayFolder: 03 Volume & Basket
+		lineageTag: 8526fd78-3e81-58b2-bf8a-5d259613ee9c
+
+	/// Net sales per transaction, NGN.
+	measure 'Average Transaction Value' = DIVIDE([Total Sales], [Sales Transactions])
+		formatString: "₦"#,0
+		displayFolder: 03 Volume & Basket
+		lineageTag: 05a7bacb-ca14-557a-a235-4c1b2342788c
+
+	/// Average basket size in units.
+	measure 'Units per Transaction' = DIVIDE([Units Sold], [Sales Transactions])
+		formatString: #,0.0
+		displayFolder: 03 Volume & Basket
+		lineageTag: 3170ba2c-d766-5103-94a6-94b617e466d6
+
+	/// Net sales per unit sold, NGN.
+	measure 'Average Selling Price' = DIVIDE([Total Sales], [Units Sold])
+		formatString: "₦"#,0
+		displayFolder: 03 Volume & Basket
+		lineageTag: 0f496c44-28b9-5ebe-8470-ac0afbcf22b1
+
+	/// Latest date with sales data. Time-intelligence measures never project beyond it.
+	measure 'Last Sales Date' = CALCULATE(MAX(FactSales[SalesDate]), REMOVEFILTERS())
+		formatString: d mmm yyyy
+		displayFolder: 04 Time Intelligence
+		lineageTag: 0771ef2e-bd07-515f-a1d5-4c9cd4c9460c
+
+	/// Net sales for the same period one year earlier (blank for periods after the last sales date).
+	measure 'Sales Previous Year' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], SAMEPERIODLASTYEAR(_dates)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: e74b2cdc-88ce-5225-be63-6f411994f1c9
+
+	/// Net sales change versus the same period last year, NGN.
+	measure 'Net Sales YoY Δ' = IF(ISBLANK([Sales Previous Year]), BLANK(), [Total Sales] - [Sales Previous Year])
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 92dd7dc0-893d-56c4-8362-3d5ed7c7130f
+
+	/// Year-over-year net sales growth.
+	measure 'Net Sales Growth %' =
+			VAR _cur = [Total Sales]
+			VAR _prev = [Sales Previous Year]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 76770822-8a8e-52a3-adee-4cc28f61d138
+
+	/// Net sales year-to-date, ending at the last date in context (capped at the last sales date).
+	measure 'Sales YTD' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], DATE(YEAR(_end), 1, 1), _end)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 4573a1e6-8807-5cd0-8309-319ddbcf558d
+
+	/// Net sales for the same year-to-date window one year earlier.
+	measure 'Sales PYTD' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			VAR _endPY = EDATE(_end, -12)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], DATE(YEAR(_endPY), 1, 1), _endPY)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: ecc9c41e-22ab-5c7f-9c9d-460bc84457cf
+
+	/// Year-to-date net sales growth versus prior year-to-date.
+	measure 'Sales YTD YoY %' =
+			VAR _cur = [Sales YTD]
+			VAR _prev = [Sales PYTD]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 7ec72e42-b61f-5270-b7ca-40695ae92e16
+
+	/// Net sales quarter-to-date.
+	measure 'Sales QTD' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], DATE(YEAR(_end), (QUARTER(_end) - 1) * 3 + 1, 1), _end)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 2f553099-7e44-5368-b91e-13fd917e1240
+
+	/// Net sales for the same quarter-to-date window one year earlier.
+	measure 'Sales PQTD' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			VAR _endPY = EDATE(_end, -12)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], DATE(YEAR(_endPY), (QUARTER(_endPY) - 1) * 3 + 1, 1), _endPY)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: a05697d7-8ed8-5aac-b358-763828719325
+
+	/// Quarter-to-date net sales growth versus the same quarter last year.
+	measure 'Sales QTD YoY %' =
+			VAR _cur = [Sales QTD]
+			VAR _prev = [Sales PQTD]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: b7f7c021-e550-582c-b021-937e2dabf26a
+
+	/// Net sales month-to-date.
+	measure 'Sales MTD' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], EOMONTH(_end, -1) + 1, _end)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 58f3778e-7f04-566b-aff6-2aa4434366d5
+
+	/// Net sales for the full month before the current month in context.
+	measure 'Sales Previous Month' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Total Sales], DATESBETWEEN(DimDate[Date], EOMONTH(_end, -2) + 1, EOMONTH(_end, -1))))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 5af30d01-cd5f-57d2-a40b-5aad57f27be0
+
+	/// Month-over-month net sales growth (current month-to-date vs previous full month).
+	measure 'Sales MoM %' =
+			VAR _cur = [Sales MTD]
+			VAR _prev = [Sales Previous Month]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 1c3b68ea-e9b0-5b6b-ac0a-f62008b84f88
+
+	/// Average monthly net sales over the three months ending at the current period.
+	measure 'Sales Rolling 3M Avg' =
+			VAR _ls = [Last Sales Date]
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			VAR _months =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(DimDate[Year Month Number]), "@sales", [Total Sales]),
+			        DATESBETWEEN(DimDate[Date], EOMONTH(_end, -3) + 1, _end)
+			    )
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), AVERAGEX(FILTER(_months, NOT ISBLANK([@sales])), [@sales]))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 6d45e548-9985-523f-a0d4-7b44d7b16563
+
+	/// Gross profit for the same period last year.
+	measure 'Gross Profit PY' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Gross Profit], SAMEPERIODLASTYEAR(_dates)))
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 05b8bd40-4f87-5ed7-a5b5-0ac2f4be7210
+
+	/// Year-over-year gross profit growth.
+	measure 'Gross Profit YoY %' =
+			VAR _cur = [Gross Profit]
+			VAR _prev = [Gross Profit PY]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 9a70fc82-ec3a-56a6-a336-2f369c5e9837
+
+	/// Gross profit margin for the same period last year.
+	measure 'Gross Margin PY' = DIVIDE([Gross Profit PY], [Sales Previous Year])
+		formatString: 0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 9ae07d47-f89d-59d4-bffa-45ecefff46e7
+
+	/// Change in gross margin versus last year, in percentage points.
+	measure 'Gross Margin YoY Δ' = IF(ISBLANK([Gross Margin PY]) || ISBLANK([Gross Profit Margin]), BLANK(), [Gross Profit Margin] - [Gross Margin PY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 2a89e486-76e1-5bce-9c85-b6c64ca925b8
+
+	/// Sales transactions for the same period last year.
+	measure 'Transactions PY' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Sales Transactions], SAMEPERIODLASTYEAR(_dates)))
+		formatString: #,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: 8a2afed9-cdd7-5162-a090-aa872a65ddc6
+
+	/// Year-over-year growth in transactions.
+	measure 'Transactions YoY %' =
+			VAR _cur = [Sales Transactions]
+			VAR _prev = [Transactions PY]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 3366864e-0035-50a3-b13a-631c9d1e016e
+
+	/// Average transaction value for the same period last year.
+	measure 'ATV PY' = DIVIDE([Sales Previous Year], [Transactions PY])
+		formatString: "₦"#,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: d89bdd01-fc61-5968-8390-c1caf79b9b8f
+
+	/// Year-over-year change in average transaction value.
+	measure 'ATV YoY %' =
+			VAR _cur = [Average Transaction Value]
+			VAR _prev = [ATV PY]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 9849e0f1-273c-5295-9637-e8dd0d6f9549
+
+	/// Units sold for the same period last year.
+	measure 'Units PY' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Units Sold], SAMEPERIODLASTYEAR(_dates)))
+		formatString: #,0
+		displayFolder: 04 Time Intelligence
+		lineageTag: cb3974a1-2965-5e72-a83b-24624a9d45d7
+
+	/// Year-over-year growth in units sold.
+	measure 'Units YoY %' =
+			VAR _cur = [Units Sold]
+			VAR _prev = [Units PY]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 364593db-f2b1-5a6f-b0c1-3e6ee439c62b
+
+	/// Customers with at least one transaction in context.
+	measure 'Active Customers' = DISTINCTCOUNT(FactSales[CustomerID])
+		formatString: #,0
+		displayFolder: 05 Customer
+		lineageTag: c0b57399-1e1e-511f-84d0-2795ed904175
+
+	/// Active customers in the same period last year.
+	measure 'Active Customers PY' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Active Customers], SAMEPERIODLASTYEAR(_dates)))
+		formatString: #,0
+		displayFolder: 05 Customer
+		lineageTag: 82717c0c-8af2-50cd-8651-b593097e9afa
+
+	/// Year-over-year change in active customers.
+	measure 'Active Customers YoY %' =
+			VAR _cur = [Active Customers]
+			VAR _prev = [Active Customers PY]
+			RETURN
+			    IF(ISBLANK(_cur) || ISBLANK(_prev), BLANK(), DIVIDE(_cur - _prev, _prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Customer
+		lineageTag: b58ea937-efb2-52a2-be3e-5643f2861335
+
+	/// Net sales per active customer, NGN.
+	measure 'Sales per Customer' = DIVIDE([Total Sales], [Active Customers])
+		formatString: "₦"#,0
+		displayFolder: 05 Customer
+		lineageTag: bedef1dc-21ef-567e-91d1-3f307e794013
+
+	/// Average purchase frequency per active customer.
+	measure 'Transactions per Customer' = DIVIDE([Sales Transactions], [Active Customers])
+		formatString: #,0.0
+		displayFolder: 05 Customer
+		lineageTag: 074b11bc-13a8-5886-9579-8f9fbc697bda
+
+	/// Active customers whose first-ever purchase falls inside the period in context.
+	measure 'New Customers' =
+			VAR _start = MIN(DimDate[Date])
+			VAR _customers =
+			    ADDCOLUMNS(
+			        VALUES(FactSales[CustomerID]),
+			        "@first", CALCULATE(MIN(FactSales[SalesDate]), ALLEXCEPT(FactSales, FactSales[CustomerID]))
+			    )
+			RETURN
+			    COUNTROWS(FILTER(_customers, [@first] >= _start)) + 0
+		formatString: #,0
+		displayFolder: 05 Customer
+		lineageTag: 69bd2b78-c465-5ccb-84c2-0b6c7f904f3c
+
+	/// Share of active customers with more than one transaction in context.
+	measure 'Repeat Customer Rate' = DIVIDE(COUNTROWS(FILTER(VALUES(FactSales[CustomerID]), CALCULATE(COUNTROWS(FactSales)) > 1)), [Active Customers])
+		formatString: 0.0%
+		displayFolder: 05 Customer
+		lineageTag: f52ec35c-ff2a-5090-866f-b117cde0129a
+
+	/// Distinct products with sales in context.
+	measure 'Products Sold' = DISTINCTCOUNT(FactSales[ProductID])
+		formatString: #,0
+		displayFolder: 06 Product & Store
+		lineageTag: 00a82c05-86a5-5755-932c-2cf661d75090
+
+	/// Rank of a product by net sales within the current selection.
+	measure 'Product Sales Rank' = IF(ISINSCOPE(DimProduct[ProductName]), RANKX(ALLSELECTED(DimProduct[ProductName]), [Total Sales], , DESC, DENSE))
+		formatString: #,0
+		displayFolder: 06 Product & Store
+		lineageTag: fd6bcaef-cdea-5656-bf7f-b0b8e0e04ed3
+
+	/// Rank of a store by net sales within the current selection.
+	measure 'Store Sales Rank' = IF(ISINSCOPE(DimStore[StoreName]), RANKX(ALLSELECTED(DimStore[StoreName]), [Total Sales], , DESC, DENSE))
+		formatString: #,0
+		displayFolder: 06 Product & Store
+		lineageTag: 2d2b78cc-a91c-52b5-98d3-71f9fa1f6478
+
+	/// Store net sales relative to the average selected store.
+	measure 'Store Sales vs Avg %' = IF(ISINSCOPE(DimStore[StoreName]), DIVIDE([Total Sales], AVERAGEX(ALLSELECTED(DimStore[StoreName]), [Total Sales])) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Product & Store
+		lineageTag: ae0e77b6-580a-5cc5-970b-bf14c9ddb517
+
+	/// Human-readable period in context, e.g. 'Jan – Dec 2025'.
+	measure 'Period Label' =
+			VAR _ls = [Last Sales Date]
+			VAR _start = MIN(DimDate[Date])
+			VAR _end = MIN(MAX(DimDate[Date]), _ls)
+			RETURN
+			    IF(_start > _ls, "No sales data in period",
+			        IF(YEAR(_start) = YEAR(_end),
+			            IF(MONTH(_start) = MONTH(_end), FORMAT(_end, "mmmm yyyy"), FORMAT(_start, "mmm") & " – " & FORMAT(_end, "mmm yyyy")),
+			            FORMAT(_start, "mmm yyyy") & " – " & FORMAT(_end, "mmm yyyy")))
+		displayFolder: 08 Labels & Narrative
+		lineageTag: b2fc9e73-cd12-5bf8-a901-b85302961359
+
+	/// Summary of the active category, region and channel filters.
+	measure 'Filter Context Label' =
+			VAR _cat = IF(ISFILTERED(DimProduct[Category]), IF(COUNTROWS(VALUES(DimProduct[Category])) > 2, COUNTROWS(VALUES(DimProduct[Category])) & " categories", CONCATENATEX(VALUES(DimProduct[Category]), DimProduct[Category], ", ")), "All categories")
+			VAR _reg = IF(ISFILTERED(DimStore[Region]), IF(COUNTROWS(VALUES(DimStore[Region])) > 2, COUNTROWS(VALUES(DimStore[Region])) & " regions", CONCATENATEX(VALUES(DimStore[Region]), DimStore[Region], ", ")), "All regions")
+			VAR _ch = IF(ISFILTERED(FactSales[SalesChannel]), CONCATENATEX(VALUES(FactSales[SalesChannel]), FactSales[SalesChannel], ", ") & " channel", "All channels")
+			RETURN
+			    _cat & "  ·  " & _reg & "  ·  " & _ch
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 4da8dda9-8a8a-53ec-b977-4f12c42c5bdd
+
+	/// Dynamic page subtitle: period, filter scope and data freshness.
+	measure 'Page Subtitle' = [Period Label] & "   |   " & [Filter Context Label] & "   |   Data through " & FORMAT([Last Sales Date], "d mmm yyyy")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 9e4a8bfd-f430-5ad2-8f46-f9f0cd77a7dc
+
+	/// One-sentence executive narrative that reacts to every slicer.
+	measure 'Executive Headline' =
+			VAR _s = [Total Sales]
+			VAR _g = [Net Sales Growth %]
+			VAR _m = [Gross Profit Margin]
+			VAR _mDelta = [Gross Margin YoY Δ]
+			VAR _topCat = MAXX(TOPN(1, VALUES(DimProduct[Category]), [Total Sales], DESC), DimProduct[Category])
+			VAR _topShare = DIVIDE(CALCULATE([Total Sales], DimProduct[Category] = _topCat), _s)
+			VAR _rr = [Return Rate]
+			RETURN
+			    IF(ISBLANK(_s), "No sales in the selected scope.",
+			        "Net sales " & SWITCH(TRUE(), ABS(_s) >= 1e9, "₦" & FORMAT(_s / 1e9, "#,0.00") & "bn", ABS(_s) >= 1e6, "₦" & FORMAT(_s / 1e6, "#,0.0") & "M", ABS(_s) >= 1e3, "₦" & FORMAT(_s / 1e3, "#,0.0") & "K", "₦" & FORMAT(_s, "#,0"))
+			        & IF(ISBLANK(_g), "", " (" & IF(_g >= 0, "+", "−") & FORMAT(ABS(_g), "0.0%") & " YoY)")
+			        & " at a " & FORMAT(_m, "0.0%") & " margin"
+			        & IF(ISBLANK(_mDelta), ". ", " (" & IF(_mDelta >= 0, "+", "−") & FORMAT(ABS(_mDelta) * 100, "0.0") & " pts). ")
+			        & _topCat & " leads with " & FORMAT(_topShare, "0%") & " of sales; "
+			        & FORMAT(_rr, "0.0%") & " of transactions returned.")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: fdefc658-b881-5951-b535-5e6c546e28f8
+
+	/// Dynamic chart title.
+	measure 'Title Sales Trend' = "Net sales vs prior year  ·  " & [Period Label]
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 259db1b1-08c7-54eb-963b-5033b196595c
+
+	/// Dynamic title for the YoY contribution waterfall.
+	measure 'Title YoY Bridge' =
+			VAR _d = [Net Sales YoY Δ]
+			RETURN
+			    IF(ISBLANK(_d), "Net sales change by category (no prior year in scope)",
+			        "Which categories drove the " & IF(_d >= 0, "+", "−") & SWITCH(TRUE(), ABS(ABS(_d)) >= 1e9, "₦" & FORMAT(ABS(_d) / 1e9, "#,0.00") & "bn", ABS(ABS(_d)) >= 1e6, "₦" & FORMAT(ABS(_d) / 1e6, "#,0.0") & "M", ABS(ABS(_d)) >= 1e3, "₦" & FORMAT(ABS(_d) / 1e3, "#,0.0") & "K", "₦" & FORMAT(ABS(_d), "#,0")) & " YoY change?")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 4eead486-0735-57af-8531-fcccb026a620
+
+	/// Dynamic title for the profit bridge waterfall.
+	measure 'Title Profit Bridge' = "From gross sales to " & SWITCH(TRUE(), ABS([Gross Profit]) >= 1e9, "₦" & FORMAT([Gross Profit] / 1e9, "#,0.00") & "bn", ABS([Gross Profit]) >= 1e6, "₦" & FORMAT([Gross Profit] / 1e6, "#,0.0") & "M", ABS([Gross Profit]) >= 1e3, "₦" & FORMAT([Gross Profit] / 1e3, "#,0.0") & "K", "₦" & FORMAT([Gross Profit], "#,0")) & " gross profit"
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 4ea41d98-97f9-5e69-9c4b-9c02be4b42c9
+
+	/// Dynamic title for the product scatter.
+	measure 'Title Product Scatter' = "Product profitability map  ·  " & FORMAT([Products Sold], "#,0") & " products, margin vs net sales"
+		displayFolder: 08 Labels & Narrative
+		lineageTag: a1f41638-7a1e-5492-b76a-07a880413af8
+
+	/// Dynamic title for the returns trend (return-date basis).
+	measure 'Title Returns Trend' = "Refunds by return month  ·  " & SWITCH(TRUE(), ABS([Pending Refund Amount]) >= 1e9, "₦" & FORMAT([Pending Refund Amount] / 1e9, "#,0.00") & "bn", ABS([Pending Refund Amount]) >= 1e6, "₦" & FORMAT([Pending Refund Amount] / 1e6, "#,0.0") & "M", ABS([Pending Refund Amount]) >= 1e3, "₦" & FORMAT([Pending Refund Amount] / 1e3, "#,0.0") & "K", "₦" & FORMAT([Pending Refund Amount], "#,0")) & " still pending"
+		displayFolder: 08 Labels & Narrative
+		lineageTag: b261ce46-18b2-5afe-8f2a-87b5a0a67170
+
+	/// Title for the store drill-through page.
+	measure 'Store Detail Title' = "Store detail  ·  " & SELECTEDVALUE(DimStore[StoreName], "Multiple stores") & IF(HASONEVALUE(DimStore[StoreName]), "  (" & SELECTEDVALUE(DimStore[StoreType]) & " · " & SELECTEDVALUE(DimStore[State]) & " · " & SELECTEDVALUE(DimStore[Region]) & ")")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 747bb95b-6018-5b51-be2c-01c9592166f0
+
+	/// Title for the product drill-through page.
+	measure 'Product Detail Title' = "Product detail  ·  " & SELECTEDVALUE(DimProduct[ProductName], "Multiple products") & IF(HASONEVALUE(DimProduct[ProductName]), "  (" & SELECTEDVALUE(DimProduct[Category]) & " · " & SELECTEDVALUE(DimProduct[Subcategory]) & " · " & SELECTEDVALUE(DimProduct[Brand]) & ")")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 66637d57-e5bb-5ec2-9362-561cd4433779
+
+	/// Header for the report-page tooltip; names the hovered item.
+	measure 'Tooltip Title' =
+			SWITCH(
+			    TRUE(),
+			    HASONEVALUE(DimProduct[ProductName]), SELECTEDVALUE(DimProduct[ProductName]),
+			    HASONEVALUE(DimStore[StoreName]), SELECTEDVALUE(DimStore[StoreName]),
+			    HASONEVALUE(DimDate[Month Year]), SELECTEDVALUE(DimDate[Month Year]),
+			    HASONEVALUE(DimProduct[Category]), SELECTEDVALUE(DimProduct[Category]),
+			    HASONEVALUE(DimStore[Region]), SELECTEDVALUE(DimStore[Region]) & " region",
+			    HASONEVALUE(DimCustomer[Segment]), SELECTEDVALUE(DimCustomer[Segment]) & " customers",
+			    "Performance snapshot"
+			)
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 39a8c071-3916-5360-bdfc-1432bb0c57f6
+
+	/// Net sales YoY comparison label for KPI cards.
+	measure 'KPI Sales YoY Label' =
+			VAR _g = [Net Sales Growth %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 5323ba0d-1986-528c-8927-05d1d8be395d
+
+	/// Gross profit YoY comparison label.
+	measure 'KPI Gross Profit YoY Label' =
+			VAR _g = [Gross Profit YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: dd7122d8-668d-518f-bfce-61e1d8312d62
+
+	/// Gross margin change label in percentage points.
+	measure 'KPI Margin YoY Label' =
+			VAR _g = [Gross Margin YoY Δ]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g) * 100, "0.0") & " pts" & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: b153afea-3b41-5c0e-9084-fa3371424499
+
+	/// Transactions YoY comparison label.
+	measure 'KPI Transactions YoY Label' =
+			VAR _g = [Transactions YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: e22b3afa-2c1a-5142-9e57-bc91f11a698d
+
+	/// Average transaction value YoY comparison label.
+	measure 'KPI ATV YoY Label' =
+			VAR _g = [ATV YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 5d61e986-3fe4-5a8e-8286-237e59839156
+
+	/// YTD vs prior YTD label.
+	measure 'KPI YTD Label' =
+			VAR _g = [Sales YTD YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs PYTD")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: d9bea083-664f-5895-ae2b-cf84d55e5315
+
+	/// QTD vs prior-year QTD label.
+	measure 'KPI QTD Label' =
+			VAR _g = [Sales QTD YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs same quarter PY")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 4dd98d43-e0c1-516c-aaf1-8f96cc0610ab
+
+	/// Month-over-month label.
+	measure 'KPI MoM Label' =
+			VAR _g = [Sales MoM %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs previous month")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 08fceeb7-7696-59a2-926c-c6ae300303d7
+
+	/// Active customers YoY label.
+	measure 'KPI Customers YoY Label' =
+			VAR _g = [Active Customers YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 3ea04fe9-7fd6-5b96-bdb6-4fa7eda25812
+
+	/// Units sold YoY label.
+	measure 'KPI Units YoY Label' =
+			VAR _g = [Units YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "No prior-period comparison", IF(_g >= 0, "▲ ", "▼ ") & FORMAT(ABS(_g), "0.0%") & " vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: f36b1ff2-fdb7-5a98-a739-517b64a7c4e1
+
+	/// Rolling three-month average label.
+	measure 'KPI Rolling 3M Label' = "3-month average  " & SWITCH(TRUE(), ABS([Sales Rolling 3M Avg]) >= 1e9, "₦" & FORMAT([Sales Rolling 3M Avg] / 1e9, "#,0.00") & "bn", ABS([Sales Rolling 3M Avg]) >= 1e6, "₦" & FORMAT([Sales Rolling 3M Avg] / 1e6, "#,0.0") & "M", ABS([Sales Rolling 3M Avg]) >= 1e3, "₦" & FORMAT([Sales Rolling 3M Avg] / 1e3, "#,0.0") & "K", "₦" & FORMAT([Sales Rolling 3M Avg], "#,0"))
+		displayFolder: 08 Labels & Narrative
+		lineageTag: e2e757e0-9158-5f66-bb6c-2867068eebc8
+
+	/// Status colour for net sales YoY.
+	measure 'CF Sales YoY Color' =
+			VAR _g = [Net Sales Growth %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 4e940d45-7077-547b-b56b-f39ec2554541
+
+	/// Status colour for gross profit YoY.
+	measure 'CF Gross Profit YoY Color' =
+			VAR _g = [Gross Profit YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 4f0d0737-5e00-5a7d-87ce-22133bc8594d
+
+	/// Status colour for gross margin change.
+	measure 'CF Margin YoY Color' =
+			VAR _g = [Gross Margin YoY Δ]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: f65247fb-2276-5091-94df-06cbd11a434d
+
+	/// Status colour for transactions YoY.
+	measure 'CF Transactions YoY Color' =
+			VAR _g = [Transactions YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: a23baa0e-25d7-5364-bf13-b7697d648f23
+
+	/// Status colour for ATV YoY.
+	measure 'CF ATV YoY Color' =
+			VAR _g = [ATV YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 4ce08717-d766-5df6-a60c-d7d217f1ead1
+
+	/// Status colour for YTD growth.
+	measure 'CF YTD Color' =
+			VAR _g = [Sales YTD YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: a069e55c-31a2-5d7d-bf85-b097115f052d
+
+	/// Status colour for QTD growth.
+	measure 'CF QTD Color' =
+			VAR _g = [Sales QTD YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 29617bb6-0bf9-5601-a9dc-799da67956ca
+
+	/// Status colour for MoM growth.
+	measure 'CF MoM Color' =
+			VAR _g = [Sales MoM %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 8a1bf29e-0ba4-5fd3-9404-f9121fa9ea8a
+
+	/// Status colour for active customers YoY.
+	measure 'CF Customers YoY Color' =
+			VAR _g = [Active Customers YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 07b6abb5-350b-5c0a-a266-13ffad8c30a6
+
+	/// Status colour for units YoY.
+	measure 'CF Units YoY Color' =
+			VAR _g = [Units YoY %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 5b26185c-fdcc-5b19-97e3-f1f84edf8c29
+
+	/// Bar colour for YoY growth columns (green growth, coral decline).
+	measure 'CF Growth Bar Color' =
+			VAR _g = [Net Sales Growth %]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#2DD4A3", "#FF6B7A"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: e7ebf4cf-c063-5b7d-ba92-c47043822952
+
+	/// Blue when margin is at or above the selection average, amber when below.
+	measure 'CF Margin vs Avg Color' =
+			VAR _m = [Gross Profit Margin]
+			VAR _avg = CALCULATE([Gross Profit Margin], ALLSELECTED())
+			RETURN
+			    IF(ISBLANK(_m), "#8C9AB5", IF(_m >= _avg, "#5B8CFF", "#F5B65B"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 32444b17-eeb5-5c3e-aee2-22e79f68bb35
+
+	column SalesID
+		dataType: string
+		isHidden
+		isUnique
+		isKey
+		isNullable: false
+		lineageTag: 8d5c13cb-898d-537a-9786-46ea6b03743a
+		summarizeBy: none
+		sourceColumn: SalesID
+
+	column SalesDate
+		dataType: dateTime
+		isHidden
+		isNullable: false
+		formatString: yyyy-MM-dd
+		lineageTag: 3ea90c88-9684-5c1f-9b75-8621f9e8f7cd
+		summarizeBy: none
+		sourceColumn: SalesDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ProductID
+		dataType: string
+		isHidden
+		isNullable: false
+		lineageTag: 48511404-1993-5f12-ba65-6a3626a2720b
+		summarizeBy: none
+		sourceColumn: ProductID
+
+	column CustomerID
+		dataType: string
+		isHidden
+		isNullable: false
+		lineageTag: f48d70c9-2164-58a4-95be-bc466f597fcc
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column StoreID
+		dataType: string
+		isHidden
+		isNullable: false
+		lineageTag: d6fd7893-1edd-5d14-828d-a7abd9d4320e
+		summarizeBy: none
+		sourceColumn: StoreID
+
+	column Quantity
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: #,##0
+		lineageTag: bd3e1e36-ddf1-5e1e-b185-82ae7c3fd4ab
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column UnitPriceNGN
+		dataType: decimal
+		isHidden
+		isNullable: false
+		formatString: #,##0.00
+		lineageTag: aec5436c-40b7-5bc4-9e64-6e6a75fb941f
+		summarizeBy: none
+		sourceColumn: UnitPriceNGN
+
+	column DiscountRate
+		dataType: double
+		isHidden
+		isNullable: false
+		formatString: 0%
+		lineageTag: 95fbb929-6cdd-5a21-8292-52b1f7ca28c6
+		summarizeBy: none
+		sourceColumn: DiscountRate
+
+	column GrossSalesNGN
+		dataType: decimal
+		isHidden
+		isNullable: false
+		formatString: #,##0.00
+		lineageTag: 37edeaff-452f-523e-86de-ebf10c3420e9
+		summarizeBy: sum
+		sourceColumn: GrossSalesNGN
+
+	column DiscountAmountNGN
+		dataType: decimal
+		isHidden
+		isNullable: false
+		formatString: #,##0.00
+		lineageTag: 85c8145b-e7c3-5d9c-bc61-fbb91c4401d5
+		summarizeBy: sum
+		sourceColumn: DiscountAmountNGN
+
+	column NetSalesNGN
+		dataType: decimal
+		isHidden
+		isNullable: false
+		formatString: #,##0.00
+		lineageTag: 49a80b8a-5cee-59bc-8872-1377492b5745
+		summarizeBy: sum
+		sourceColumn: NetSalesNGN
+
+	column CostAmountNGN
+		dataType: decimal
+		isHidden
+		isNullable: false
+		formatString: #,##0.00
+		lineageTag: 75239eba-cb62-5412-961f-f596743ef2a9
+		summarizeBy: sum
+		sourceColumn: CostAmountNGN
+
+	column PaymentMethod
+		dataType: string
+		isNullable: false
+		lineageTag: 4d9b16c8-7c38-5de3-aa08-bba07b417a16
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+	column SalesChannel
+		dataType: string
+		isNullable: false
+		lineageTag: b89f2d75-f36f-5530-a6da-031d577d9680
+		summarizeBy: none
+		sourceColumn: SalesChannel
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+				    // Grain: SalesID. All source rows are retained.
+				    Source = stg_Sales_Clean,
+				    Selected = Table.SelectColumns(Source, {"SalesID", "SalesDate", "ProductID", "CustomerID", "StoreID", "Quantity", "UnitPriceNGN", "DiscountRate", "GrossSalesNGN", "DiscountAmountNGN", "NetSalesNGN", "CostAmountNGN", "PaymentMethod", "SalesChannel"}),
+				    Sorted = Table.Sort(Selected, {{"SalesID", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 822.41580937901961,
+            "y": 398.98612366621308
+          },
+          "nodeIndex": "DimCustomer",
+          "nodeLineageTag": "543bc4ef-ba6f-574e-be33-4789cff24a34",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 254.04372769637928,
+            "y": -50
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "a1c7a13e-35fc-5aed-bf50-beedad802c82",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 815.40421321869985,
+            "y": -30.055031742565461
+          },
+          "nodeIndex": "DimProduct",
+          "nodeLineageTag": "74aa4925-1904-5a7d-8f06-a006c30500f4",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 291.41216262900343,
+            "y": 650.39307750317118
+          },
+          "nodeIndex": "DimStore",
+          "nodeLineageTag": "15cddd14-8033-50e3-80d3-d6e055fc9f59",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 300.13832209196261
+          },
+          "nodeIndex": "FactReturns",
+          "nodeLineageTag": "ac04a048-0f3d-5af5-bc03-f8cc3876b90b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 538.20484229868214,
+            "y": 244.13374797109759
+          },
+          "nodeIndex": "FactSales",
+          "nodeLineageTag": "d5de3ab7-0f10-51c0-8d5f-382eeecb7c91",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1056.4158093790197,
+            "y": 386.19653875158565
+          },
+          "nodeIndex": "Profit Bridge",
+          "nodeLineageTag": "0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d10",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

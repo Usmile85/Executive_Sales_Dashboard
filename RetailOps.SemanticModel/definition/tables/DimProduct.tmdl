@@ -1,0 +1,61 @@
+/// Product dimension - one row per ProductID.
+table DimProduct
+	lineageTag: 74aa4925-1904-5a7d-8f06-a006c30500f4
+
+	column ProductID
+		dataType: string
+		isUnique
+		isKey
+		isNullable: false
+		lineageTag: 106ee979-cb90-58e3-8ceb-075f2947c822
+		summarizeBy: none
+		sourceColumn: ProductID
+
+	column ProductName
+		dataType: string
+		isNullable: false
+		lineageTag: 821ca315-3cb9-5cc3-8b59-44990731b9cf
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column Category
+		dataType: string
+		isNullable: false
+		lineageTag: 3e81b382-d787-5fbb-8db0-6384d1957c35
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Subcategory
+		dataType: string
+		isNullable: false
+		lineageTag: 3f5c498e-2668-5f74-9f23-ba702862b886
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+	column Brand
+		dataType: string
+		isNullable: false
+		lineageTag: 00493673-8e64-5380-ac8d-ad955cf6e058
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column IsActive
+		dataType: string
+		isNullable: false
+		lineageTag: 67e88f49-da8f-5c72-a3cf-a80940d77ac0
+		summarizeBy: none
+		sourceColumn: IsActive
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = stg_Product_Clean,
+				    Selected = Table.SelectColumns(Source, {"ProductID", "ProductName", "Category", "Subcategory", "Brand", "IsActive"}),
+				    Distinct = Table.Distinct(Selected),
+				    Sorted = Table.Sort(Distinct, {{"ProductID", Order.Ascending}, {"ProductName", Order.Ascending}, {"Category", Order.Ascending}, {"Subcategory", Order.Ascending}, {"Brand", Order.Ascending}, {"IsActive", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

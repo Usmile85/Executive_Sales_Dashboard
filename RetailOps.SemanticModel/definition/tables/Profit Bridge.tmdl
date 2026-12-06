@@ -1,0 +1,24 @@
+/// Disconnected helper table: the steps of the gross sales to gross profit waterfall. Not related to any table.
+table 'Profit Bridge'
+	lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d10
+
+	column Step
+		dataType: string
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d11
+		summarizeBy: none
+		sourceColumn: [Step]
+		sortByColumn: 'Step Order'
+
+	column 'Step Order'
+		dataType: int64
+		isHidden
+		lineageTag: 0f7d3d6e-6a2b-4d3f-9a41-7c1e5b2a9d12
+		summarizeBy: none
+		sourceColumn: [Step Order]
+
+	partition 'Profit Bridge' = calculated
+		mode: import
+		source = DATATABLE("Step", STRING, "Step Order", INTEGER, {{"Gross Sales", 1}, {"Discounts", 2}, {"Cost of Sales", 3}})
+
+	annotation PBI_Id = 0f7d3d6e6a2b4d3f9a417c1e5b2a9d10
+

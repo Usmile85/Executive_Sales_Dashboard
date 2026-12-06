@@ -1,0 +1,2564 @@
+{
+  "assumptions": [
+    {
+      "id": "currency",
+      "symbol": "NGN",
+      "text": "Nigerian Naira, per business requirements.",
+      "verified": true
+    }
+  ],
+  "business_rules": [],
+  "decisions": [
+    {
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_containment_1"
+      ],
+      "id": "D-REL-FactSales_SalesDate_DimDate",
+      "kind": "relationship",
+      "note": "auto-approved: deterministic, evidence-backed, confidence >= 1.00",
+      "origin": "deterministic",
+      "ref": "FactSales_SalesDate_DimDate",
+      "reviewed_on": null,
+      "reviewer": "engine",
+      "status": "auto_approved"
+    },
+    {
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_containment_2"
+      ],
+      "id": "D-REL-FactSales_Product_DimProduct",
+      "kind": "relationship",
+      "note": "auto-approved: deterministic, evidence-backed, confidence >= 1.00",
+      "origin": "deterministic",
+      "ref": "FactSales_Product_DimProduct",
+      "reviewed_on": null,
+      "reviewer": "engine",
+      "status": "auto_approved"
+    },
+    {
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_containment_3"
+      ],
+      "id": "D-REL-FactSales_Customer_DimCustomer",
+      "kind": "relationship",
+      "note": "auto-approved: deterministic, evidence-backed, confidence >= 1.00",
+      "origin": "deterministic",
+      "ref": "FactSales_Customer_DimCustomer",
+      "reviewed_on": null,
+      "reviewer": "engine",
+      "status": "auto_approved"
+    },
+    {
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_containment_4"
+      ],
+      "id": "D-REL-FactSales_Store_DimStore",
+      "kind": "relationship",
+      "note": "auto-approved: deterministic, evidence-backed, confidence >= 1.00",
+      "origin": "deterministic",
+      "ref": "FactSales_Store_DimStore",
+      "reviewed_on": null,
+      "reviewer": "engine",
+      "status": "auto_approved"
+    }
+  ],
+  "evidence": [
+    {
+      "data": {
+        "child_nulls": 0,
+        "child_rows": 5000,
+        "contained": 5000,
+        "containment_ratio": 1.0,
+        "orphans": 0,
+        "parent_unique": true
+      },
+      "id": "ev_containment_1",
+      "kind": "containment",
+      "statement": "FactSales[SalesDate] -> DimDate[Date]: 5000/5000 child values found in parent; parent key unique=True; null child values=0."
+    },
+    {
+      "data": {
+        "child_nulls": 0,
+        "child_rows": 5000,
+        "contained": 5000,
+        "containment_ratio": 1.0,
+        "orphans": 0,
+        "parent_unique": true
+      },
+      "id": "ev_containment_2",
+      "kind": "containment",
+      "statement": "FactSales[ProductID] -> DimProduct[ProductID]: 5000/5000 child values found in parent; parent key unique=True; null child values=0."
+    },
+    {
+      "data": {
+        "child_nulls": 0,
+        "child_rows": 5000,
+        "contained": 5000,
+        "containment_ratio": 1.0,
+        "orphans": 0,
+        "parent_unique": true
+      },
+      "id": "ev_containment_3",
+      "kind": "containment",
+      "statement": "FactSales[CustomerID] -> DimCustomer[CustomerID]: 5000/5000 child values found in parent; parent key unique=True; null child values=0."
+    },
+    {
+      "data": {
+        "child_nulls": 0,
+        "child_rows": 5000,
+        "contained": 5000,
+        "containment_ratio": 1.0,
+        "orphans": 0,
+        "parent_unique": true
+      },
+      "id": "ev_containment_4",
+      "kind": "containment",
+      "statement": "FactSales[StoreID] -> DimStore[StoreID]: 5000/5000 child values found in parent; parent key unique=True; null child values=0."
+    },
+    {
+      "data": {
+        "duplicate_keys": 0,
+        "rows": 5000
+      },
+      "id": "ev_uniqueness_1",
+      "kind": "uniqueness",
+      "statement": "FactSales grain ['SalesID']: 5000 rows, 0 duplicate keys."
+    }
+  ],
+  "measures": [
+    {
+      "depends_on": [],
+      "description": "Net sales = GrossSales - DiscountAmount.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[NetSalesNGN])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Total Sales",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Gross sales before discount.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[GrossSalesNGN])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Gross Sales",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Total discount given.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[DiscountAmountNGN])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Discount Amount",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Total cost of goods sold.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[CostAmountNGN])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Cost of Sales",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Net sales minus cost of sales.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[NetSalesNGN]) - SUM(FactSales[CostAmountNGN])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Gross Profit",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [
+        "Gross Profit",
+        "Total Sales"
+      ],
+      "description": "Gross profit divided by net sales.",
+      "evidence_ids": [],
+      "expression": "DIVIDE([Gross Profit], [Total Sales])",
+      "folder": "1 Core",
+      "format": "0.0%",
+      "name": "Gross Profit Margin",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Distinct sales transactions.",
+      "evidence_ids": [],
+      "expression": "DISTINCTCOUNT(FactSales[SalesID])",
+      "folder": "1 Core",
+      "format": "#,##0",
+      "name": "Sales Transactions",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Total units sold.",
+      "evidence_ids": [],
+      "expression": "SUM(FactSales[Quantity])",
+      "folder": "1 Core",
+      "format": "#,##0",
+      "name": "Units Sold",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [
+        "Total Sales",
+        "Sales Transactions"
+      ],
+      "description": "Net sales per transaction.",
+      "evidence_ids": [],
+      "expression": "DIVIDE([Total Sales], [Sales Transactions])",
+      "folder": "1 Core",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Average Transaction Value",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [
+        "Total Sales"
+      ],
+      "description": "Net sales for the same period one year earlier.",
+      "evidence_ids": [],
+      "expression": "CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DimDate[Date]))",
+      "folder": "2 Time Intelligence",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Sales Previous Year",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [
+        "Total Sales",
+        "Sales Previous Year"
+      ],
+      "description": "Year-over-year net sales growth.",
+      "evidence_ids": [],
+      "expression": "IF(ISBLANK([Total Sales]), BLANK(), DIVIDE([Total Sales] - [Sales Previous Year], [Sales Previous Year]))",
+      "folder": "2 Time Intelligence",
+      "format": "0.0%",
+      "name": "Net Sales Growth %",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactSales"
+    },
+    {
+      "depends_on": [],
+      "description": "Approved refunds only (excludes pending and rejected).",
+      "evidence_ids": [],
+      "expression": "CALCULATE(SUM(FactReturns[RefundAmountNGN]), FactReturns[ReturnStatus] = \"Approved\")",
+      "folder": "4 Returns",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Approved Refund Amount",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactReturns"
+    },
+    {
+      "depends_on": [],
+      "description": "Pending refunds, reported separately.",
+      "evidence_ids": [],
+      "expression": "CALCULATE(SUM(FactReturns[RefundAmountNGN]), FactReturns[ReturnStatus] = \"Pending\")",
+      "folder": "4 Returns",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Pending Refund Amount",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactReturns"
+    },
+    {
+      "depends_on": [],
+      "description": "Rejected returns - excluded from approved refunds.",
+      "evidence_ids": [],
+      "expression": "CALCULATE(SUM(FactReturns[RefundAmountNGN]), FactReturns[ReturnStatus] = \"Rejected\")",
+      "folder": "4 Returns",
+      "format": "\"NGN\"#,##0.00",
+      "name": "Rejected Refund Amount",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactReturns"
+    },
+    {
+      "depends_on": [],
+      "description": "Number of return records.",
+      "evidence_ids": [],
+      "expression": "COUNTROWS(FactReturns)",
+      "folder": "4 Returns",
+      "format": "#,##0",
+      "name": "Return Records",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactReturns"
+    },
+    {
+      "depends_on": [],
+      "description": "Distinct returned SalesID / distinct SalesID.",
+      "evidence_ids": [],
+      "expression": "DIVIDE(DISTINCTCOUNT(FactReturns[SalesID]), DISTINCTCOUNT(FactSales[SalesID]))",
+      "folder": "4 Returns",
+      "format": "0.0%",
+      "name": "Return Rate",
+      "origin": "config",
+      "status": "approved",
+      "table": "FactReturns"
+    }
+  ],
+  "name": "RetailOps",
+  "relationships": [
+    {
+      "active": true,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [
+        "ev_containment_1"
+      ],
+      "from_column": "SalesDate",
+      "from_table": "FactSales",
+      "name": "FactSales_SalesDate_DimDate",
+      "origin": "deterministic",
+      "status": "auto_approved",
+      "to_column": "Date",
+      "to_table": "DimDate"
+    },
+    {
+      "active": true,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [
+        "ev_containment_2"
+      ],
+      "from_column": "ProductID",
+      "from_table": "FactSales",
+      "name": "FactSales_Product_DimProduct",
+      "origin": "deterministic",
+      "status": "auto_approved",
+      "to_column": "ProductID",
+      "to_table": "DimProduct"
+    },
+    {
+      "active": true,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [
+        "ev_containment_3"
+      ],
+      "from_column": "CustomerID",
+      "from_table": "FactSales",
+      "name": "FactSales_Customer_DimCustomer",
+      "origin": "deterministic",
+      "status": "auto_approved",
+      "to_column": "CustomerID",
+      "to_table": "DimCustomer"
+    },
+    {
+      "active": true,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [
+        "ev_containment_4"
+      ],
+      "from_column": "StoreID",
+      "from_table": "FactSales",
+      "name": "FactSales_Store_DimStore",
+      "origin": "deterministic",
+      "status": "auto_approved",
+      "to_column": "StoreID",
+      "to_table": "DimStore"
+    },
+    {
+      "active": true,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [],
+      "from_column": "SalesID",
+      "from_table": "FactReturns",
+      "name": "FactReturns_Sales_FactSales",
+      "origin": "deterministic",
+      "status": "approved",
+      "to_column": "SalesID",
+      "to_table": "FactSales"
+    },
+    {
+      "active": false,
+      "cardinality": "many_to_one",
+      "confidence": 1.0,
+      "direction": "single",
+      "evidence_ids": [],
+      "from_column": "ReturnDate",
+      "from_table": "FactReturns",
+      "name": "FactReturns_ReturnDate_DimDate",
+      "origin": "deterministic",
+      "status": "approved",
+      "to_column": "Date",
+      "to_table": "DimDate"
+    }
+  ],
+  "schema_version": "1.0",
+  "settings": {
+    "culture": "en-US",
+    "currency_symbol": "NGN",
+    "source_folder": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw",
+    "source_parameter": "p_SourceFolder"
+  },
+  "sources": [
+    {
+      "columns": [
+        "SalesID",
+        "SalesDate",
+        "ProductID",
+        "CustomerID",
+        "StoreID",
+        "Quantity",
+        "UnitPriceNGN",
+        "DiscountRate",
+        "GrossSalesNGN",
+        "DiscountAmountNGN",
+        "NetSalesNGN",
+        "CostAmountNGN",
+        "PaymentMethod",
+        "SalesChannel"
+      ],
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "id": "sales",
+      "kind": "csv",
+      "path": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw\\FactSales.csv",
+      "row_count": 5000,
+      "sha256": "4e280a4bf93b96f96b0273bdb863285beb8f3ecb6e322570ef87d93dd4376ea7",
+      "sheet": null
+    },
+    {
+      "columns": [
+        "ProductID",
+        "ProductName",
+        "Category",
+        "Subcategory",
+        "UnitCostNGN",
+        "UnitPriceNGN",
+        "Brand",
+        "IsActive"
+      ],
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "id": "product",
+      "kind": "csv",
+      "path": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw\\DimProduct.csv",
+      "row_count": 80,
+      "sha256": "5960bee93a885d04eaee77bcf60e9edaa8a347fbe39ef9c6d7e3a3215037ee1e",
+      "sheet": null
+    },
+    {
+      "columns": [
+        "CustomerID",
+        "CustomerName",
+        "Segment",
+        "State",
+        "JoinDate"
+      ],
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "id": "customer",
+      "kind": "csv",
+      "path": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw\\DimCustomer.csv",
+      "row_count": 650,
+      "sha256": "6f0a9da8ddf35611cbf4e881e752a2543bb2edf3f978349064b42e863df40813",
+      "sheet": null
+    },
+    {
+      "columns": [
+        "StoreID",
+        "StoreName",
+        "State",
+        "Region",
+        "StoreType"
+      ],
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "id": "store",
+      "kind": "csv",
+      "path": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw\\DimStore.csv",
+      "row_count": 12,
+      "sha256": "dfea4e71579c5ca8701cc54ebdc03be5700a232f33c4e758cccf3d92e8466e2d",
+      "sheet": null
+    },
+    {
+      "columns": [
+        "ReturnID",
+        "SalesID",
+        "ReturnDate",
+        "QuantityReturned",
+        "RefundAmountNGN",
+        "ReturnReason",
+        "ReturnStatus"
+      ],
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "id": "returns",
+      "kind": "csv",
+      "path": "C:\\PowerBI_Development_Factory\\Projects\\Retail_Operations\\Data\\Raw\\FactReturns.csv",
+      "row_count": 125,
+      "sha256": "6e7860ae5d2fba4b25f654ba30cf8ce439bf60379ac8f84d4b4205669430a9a0",
+      "sheet": null
+    }
+  ],
+  "tables": [
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "kind": "staging_raw",
+        "source": "sales"
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Sales_Raw",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "sales"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "dates": {
+          "SalesDate": "yyyy-MM-dd"
+        },
+        "from": "stg_Sales_Raw",
+        "kind": "staging_clean",
+        "numbers": {
+          "CostAmountNGN": "decimal",
+          "DiscountAmountNGN": "decimal",
+          "DiscountRate": "double",
+          "GrossSalesNGN": "decimal",
+          "NetSalesNGN": "decimal",
+          "Quantity": "int64",
+          "UnitPriceNGN": "decimal"
+        },
+        "pad": {},
+        "sort_by": [
+          "SalesID"
+        ],
+        "source": "sales",
+        "text_columns": [
+          "SalesID",
+          "ProductID",
+          "CustomerID",
+          "StoreID",
+          "PaymentMethod",
+          "SalesChannel"
+        ]
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Sales_Clean",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "sales"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "kind": "staging_raw",
+        "source": "product"
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Product_Raw",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "product"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "dates": {},
+        "from": "stg_Product_Raw",
+        "kind": "staging_clean",
+        "numbers": {
+          "UnitCostNGN": "decimal",
+          "UnitPriceNGN": "decimal"
+        },
+        "pad": {},
+        "sort_by": [
+          "ProductID"
+        ],
+        "source": "product",
+        "text_columns": [
+          "ProductID",
+          "ProductName",
+          "Category",
+          "Subcategory",
+          "Brand",
+          "IsActive"
+        ]
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Product_Clean",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "product"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "kind": "staging_raw",
+        "source": "customer"
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Customer_Raw",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "customer"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "dates": {
+          "JoinDate": "yyyy-MM-dd"
+        },
+        "from": "stg_Customer_Raw",
+        "kind": "staging_clean",
+        "numbers": {},
+        "pad": {},
+        "sort_by": [
+          "CustomerID"
+        ],
+        "source": "customer",
+        "text_columns": [
+          "CustomerID",
+          "CustomerName",
+          "Segment",
+          "State"
+        ]
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Customer_Clean",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "customer"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "kind": "staging_raw",
+        "source": "store"
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Store_Raw",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "store"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "dates": {},
+        "from": "stg_Store_Raw",
+        "kind": "staging_clean",
+        "numbers": {},
+        "pad": {},
+        "sort_by": [
+          "StoreID"
+        ],
+        "source": "store",
+        "text_columns": [
+          "StoreID",
+          "StoreName",
+          "State",
+          "Region",
+          "StoreType"
+        ]
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Store_Clean",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "store"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "kind": "staging_raw",
+        "source": "returns"
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Returns_Raw",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "returns"
+    },
+    {
+      "annotations": {},
+      "columns": [],
+      "data_category": null,
+      "definition": {
+        "dates": {
+          "ReturnDate": "yyyy-MM-dd"
+        },
+        "from": "stg_Returns_Raw",
+        "kind": "staging_clean",
+        "numbers": {
+          "QuantityReturned": "int64",
+          "RefundAmountNGN": "decimal"
+        },
+        "pad": {},
+        "sort_by": [
+          "ReturnID"
+        ],
+        "source": "returns",
+        "text_columns": [
+          "ReturnID",
+          "SalesID",
+          "ReturnReason",
+          "ReturnStatus"
+        ]
+      },
+      "description": null,
+      "grain": [],
+      "name": "stg_Returns_Clean",
+      "primary_key": null,
+      "role": "staging",
+      "source_id": "returns"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": true,
+          "is_unique": true,
+          "name": "ProductID",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "ProductID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "ProductName",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "ProductName",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Category",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Category",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Subcategory",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Subcategory",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Brand",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Brand",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "IsActive",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "IsActive",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": null,
+      "definition": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "Category",
+          "Subcategory",
+          "Brand",
+          "IsActive"
+        ],
+        "from": "stg_Product_Clean",
+        "key": {
+          "column": "ProductID",
+          "kind": "natural"
+        },
+        "kind": "dimension",
+        "over": [
+          "ProductID",
+          "ProductName",
+          "Category",
+          "Subcategory",
+          "Brand",
+          "IsActive"
+        ],
+        "source": "product"
+      },
+      "description": "Product dimension - one row per ProductID.",
+      "grain": [
+        "ProductID"
+      ],
+      "name": "DimProduct",
+      "primary_key": "ProductID",
+      "role": "dimension",
+      "source_id": "product"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": true,
+          "is_unique": true,
+          "name": "CustomerID",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "CustomerID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "CustomerName",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "CustomerName",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Segment",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Segment",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "State",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "State",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "date",
+          "description": null,
+          "format": "yyyy-MM-dd",
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "JoinDate",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "JoinDate",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": null,
+      "definition": {
+        "columns": [
+          "CustomerID",
+          "CustomerName",
+          "Segment",
+          "State",
+          "JoinDate"
+        ],
+        "from": "stg_Customer_Clean",
+        "key": {
+          "column": "CustomerID",
+          "kind": "natural"
+        },
+        "kind": "dimension",
+        "over": [
+          "CustomerID",
+          "CustomerName",
+          "Segment",
+          "State",
+          "JoinDate"
+        ],
+        "source": "customer"
+      },
+      "description": "Customer dimension - one row per CustomerID.",
+      "grain": [
+        "CustomerID"
+      ],
+      "name": "DimCustomer",
+      "primary_key": "CustomerID",
+      "role": "dimension",
+      "source_id": "customer"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": true,
+          "is_unique": true,
+          "name": "StoreID",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "StoreID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "StoreName",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "StoreName",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "State",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "State",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Region",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Region",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "StoreType",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "StoreType",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": null,
+      "definition": {
+        "columns": [
+          "StoreID",
+          "StoreName",
+          "State",
+          "Region",
+          "StoreType"
+        ],
+        "from": "stg_Store_Clean",
+        "key": {
+          "column": "StoreID",
+          "kind": "natural"
+        },
+        "kind": "dimension",
+        "over": [
+          "StoreID",
+          "StoreName",
+          "State",
+          "Region",
+          "StoreType"
+        ],
+        "source": "store"
+      },
+      "description": "Store dimension - one row per StoreID.",
+      "grain": [
+        "StoreID"
+      ],
+      "name": "DimStore",
+      "primary_key": "StoreID",
+      "role": "dimension",
+      "source_id": "store"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": true,
+          "is_key": true,
+          "is_unique": true,
+          "name": "SalesID",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "SalesID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "date",
+          "description": null,
+          "format": "yyyy-MM-dd",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "SalesDate",
+          "nullable": false,
+          "profile": {},
+          "role": "date",
+          "sort_by": null,
+          "source_name": "SalesDate",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "ProductID",
+          "nullable": false,
+          "profile": {},
+          "role": "foreign_key",
+          "sort_by": null,
+          "source_name": "ProductID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "CustomerID",
+          "nullable": false,
+          "profile": {},
+          "role": "foreign_key",
+          "sort_by": null,
+          "source_name": "CustomerID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "StoreID",
+          "nullable": false,
+          "profile": {},
+          "role": "foreign_key",
+          "sort_by": null,
+          "source_name": "StoreID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "#,##0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Quantity",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "Quantity",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": "#,##0.00",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "UnitPriceNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "UnitPriceNGN",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "double",
+          "description": null,
+          "format": "0%",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "DiscountRate",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "DiscountRate",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": "#,##0.00",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "GrossSalesNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "GrossSalesNGN",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": "#,##0.00",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "DiscountAmountNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "DiscountAmountNGN",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": "#,##0.00",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "NetSalesNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "NetSalesNGN",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": "#,##0.00",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "CostAmountNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "CostAmountNGN",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "PaymentMethod",
+          "nullable": false,
+          "profile": {},
+          "role": "degenerate",
+          "sort_by": null,
+          "source_name": "PaymentMethod",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "SalesChannel",
+          "nullable": false,
+          "profile": {},
+          "role": "degenerate",
+          "sort_by": null,
+          "source_name": "SalesChannel",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": null,
+      "definition": {
+        "columns": [
+          {
+            "name": "SalesID",
+            "source": "SalesID"
+          },
+          {
+            "name": "SalesDate",
+            "source": "SalesDate"
+          },
+          {
+            "name": "ProductID",
+            "source": "ProductID"
+          },
+          {
+            "name": "CustomerID",
+            "source": "CustomerID"
+          },
+          {
+            "name": "StoreID",
+            "source": "StoreID"
+          },
+          {
+            "name": "Quantity",
+            "source": "Quantity"
+          },
+          {
+            "name": "UnitPriceNGN",
+            "source": "UnitPriceNGN"
+          },
+          {
+            "name": "DiscountRate",
+            "source": "DiscountRate"
+          },
+          {
+            "name": "GrossSalesNGN",
+            "source": "GrossSalesNGN"
+          },
+          {
+            "name": "DiscountAmountNGN",
+            "source": "DiscountAmountNGN"
+          },
+          {
+            "name": "NetSalesNGN",
+            "source": "NetSalesNGN"
+          },
+          {
+            "name": "CostAmountNGN",
+            "source": "CostAmountNGN"
+          },
+          {
+            "name": "PaymentMethod",
+            "source": "PaymentMethod"
+          },
+          {
+            "name": "SalesChannel",
+            "source": "SalesChannel"
+          }
+        ],
+        "from": "stg_Sales_Clean",
+        "joins": [],
+        "kind": "fact",
+        "sort_by": [
+          "SalesID"
+        ]
+      },
+      "description": "Sales fact - one row per sales transaction line (SalesID).",
+      "grain": [
+        "SalesID"
+      ],
+      "name": "FactSales",
+      "primary_key": "SalesID",
+      "role": "fact",
+      "source_id": "sales"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "date",
+          "description": null,
+          "format": "yyyy-MM-dd",
+          "hidden": false,
+          "is_key": true,
+          "is_unique": true,
+          "name": "Date",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "Date",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Year",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Year",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Quarter Number",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Quarter Number",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Quarter",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Quarter Number",
+          "source_name": "Quarter",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Year Quarter Number",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Year Quarter Number",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Year Quarter",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Year Quarter Number",
+          "source_name": "Year Quarter",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Month Number",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Month Number",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Month",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Month Number",
+          "source_name": "Month",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Month Short",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Month Number",
+          "source_name": "Month Short",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Year Month Number",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Year Month Number",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Year Month",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Year Month Number",
+          "source_name": "Year Month",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Day of Month",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Day of Month",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": true,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Weekday Number",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Weekday Number",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Weekday",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": "Weekday Number",
+          "source_name": "Weekday",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "boolean",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "Is Weekend",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "Is Weekend",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": "Time",
+      "definition": {
+        "kind": "calendar",
+        "range": "full_years",
+        "roles": [
+          {
+            "column": "SalesDate",
+            "table": "FactSales"
+          },
+          {
+            "column": "ReturnDate",
+            "table": "FactReturns"
+          }
+        ]
+      },
+      "description": "Calendar dimension. SalesDate is the active role; ReturnDate is a separate inactive role.",
+      "grain": [
+        "Date"
+      ],
+      "name": "DimDate",
+      "primary_key": "Date",
+      "role": "date",
+      "source_id": "sales"
+    },
+    {
+      "annotations": {},
+      "columns": [
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": true,
+          "is_unique": true,
+          "name": "ReturnID",
+          "nullable": false,
+          "profile": {},
+          "role": "key",
+          "sort_by": null,
+          "source_name": "ReturnID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "SalesID",
+          "nullable": false,
+          "profile": {},
+          "role": "degenerate",
+          "sort_by": null,
+          "source_name": "SalesID",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "date",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "ReturnDate",
+          "nullable": false,
+          "profile": {},
+          "role": "date",
+          "sort_by": null,
+          "source_name": "ReturnDate",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "int64",
+          "description": null,
+          "format": "0",
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "QuantityReturned",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "QuantityReturned",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "decimal",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "RefundAmountNGN",
+          "nullable": false,
+          "profile": {},
+          "role": "measure",
+          "sort_by": null,
+          "source_name": "RefundAmountNGN",
+          "summarize_by": "sum"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "ReturnReason",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "ReturnReason",
+          "summarize_by": "none"
+        },
+        {
+          "data_category": null,
+          "data_type": "text",
+          "description": null,
+          "format": null,
+          "hidden": false,
+          "is_key": false,
+          "is_unique": false,
+          "name": "ReturnStatus",
+          "nullable": false,
+          "profile": {},
+          "role": "attribute",
+          "sort_by": null,
+          "source_name": "ReturnStatus",
+          "summarize_by": "none"
+        }
+      ],
+      "data_category": null,
+      "definition": {
+        "columns": [
+          {
+            "name": "ReturnID",
+            "source": "ReturnID"
+          },
+          {
+            "name": "SalesID",
+            "source": "SalesID"
+          },
+          {
+            "name": "ReturnDate",
+            "source": "ReturnDate"
+          },
+          {
+            "name": "QuantityReturned",
+            "source": "QuantityReturned"
+          },
+          {
+            "name": "RefundAmountNGN",
+            "source": "RefundAmountNGN"
+          },
+          {
+            "name": "ReturnReason",
+            "source": "ReturnReason"
+          },
+          {
+            "name": "ReturnStatus",
+            "source": "ReturnStatus"
+          }
+        ],
+        "from": "stg_Returns_Clean",
+        "joins": [],
+        "kind": "fact",
+        "sort_by": [
+          "ReturnID"
+        ]
+      },
+      "description": "Returns fact - one row per return record (ReturnID).",
+      "grain": [
+        "ReturnID"
+      ],
+      "name": "FactReturns",
+      "primary_key": "ReturnID",
+      "role": "fact",
+      "source_id": "returns"
+    }
+  ],
+  "transformations": [
+    {
+      "evidence_ids": [],
+      "id": "T-sales-01",
+      "justification": "Normalise text: NBSP to space, strip control characters, trim, collapse spaces, empty to null.",
+      "origin": "config",
+      "params": {
+        "columns": "all text columns"
+      },
+      "status": "approved",
+      "step": "clean_text",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-02",
+      "justification": "Parse SalesDate with the explicit format yyyy-MM-dd (never ambiguous locale parsing).",
+      "origin": "config",
+      "params": {
+        "column": "SalesDate",
+        "format": "yyyy-MM-dd"
+      },
+      "status": "approved",
+      "step": "parse_date",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-03",
+      "justification": "Parse Quantity as int64 with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "Quantity",
+        "type": "int64"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-04",
+      "justification": "Parse UnitPriceNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "UnitPriceNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-05",
+      "justification": "Parse DiscountRate as double with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "DiscountRate",
+        "type": "double"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-06",
+      "justification": "Parse GrossSalesNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "GrossSalesNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-07",
+      "justification": "Parse DiscountAmountNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "DiscountAmountNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-08",
+      "justification": "Parse NetSalesNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "NetSalesNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-sales-09",
+      "justification": "Parse CostAmountNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "CostAmountNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Sales_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-product-01",
+      "justification": "Normalise text: NBSP to space, strip control characters, trim, collapse spaces, empty to null.",
+      "origin": "config",
+      "params": {
+        "columns": "all text columns"
+      },
+      "status": "approved",
+      "step": "clean_text",
+      "table": "stg_Product_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-product-02",
+      "justification": "Parse UnitCostNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "UnitCostNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Product_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-product-03",
+      "justification": "Parse UnitPriceNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "UnitPriceNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Product_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-customer-01",
+      "justification": "Normalise text: NBSP to space, strip control characters, trim, collapse spaces, empty to null.",
+      "origin": "config",
+      "params": {
+        "columns": "all text columns"
+      },
+      "status": "approved",
+      "step": "clean_text",
+      "table": "stg_Customer_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-customer-02",
+      "justification": "Parse JoinDate with the explicit format yyyy-MM-dd (never ambiguous locale parsing).",
+      "origin": "config",
+      "params": {
+        "column": "JoinDate",
+        "format": "yyyy-MM-dd"
+      },
+      "status": "approved",
+      "step": "parse_date",
+      "table": "stg_Customer_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-store-01",
+      "justification": "Normalise text: NBSP to space, strip control characters, trim, collapse spaces, empty to null.",
+      "origin": "config",
+      "params": {
+        "columns": "all text columns"
+      },
+      "status": "approved",
+      "step": "clean_text",
+      "table": "stg_Store_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-returns-01",
+      "justification": "Normalise text: NBSP to space, strip control characters, trim, collapse spaces, empty to null.",
+      "origin": "config",
+      "params": {
+        "columns": "all text columns"
+      },
+      "status": "approved",
+      "step": "clean_text",
+      "table": "stg_Returns_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-returns-02",
+      "justification": "Parse ReturnDate with the explicit format yyyy-MM-dd (never ambiguous locale parsing).",
+      "origin": "config",
+      "params": {
+        "column": "ReturnDate",
+        "format": "yyyy-MM-dd"
+      },
+      "status": "approved",
+      "step": "parse_date",
+      "table": "stg_Returns_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-returns-03",
+      "justification": "Parse QuantityReturned as int64 with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "QuantityReturned",
+        "type": "int64"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Returns_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-returns-04",
+      "justification": "Parse RefundAmountNGN as decimal with an invariant culture; negative values are preserved.",
+      "origin": "config",
+      "params": {
+        "column": "RefundAmountNGN",
+        "type": "decimal"
+      },
+      "status": "approved",
+      "step": "parse_number",
+      "table": "stg_Returns_Clean"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-DimProduct-distinct",
+      "justification": "Reduce the cleaned source to one row per dimension member.",
+      "origin": "config",
+      "params": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "Category",
+          "Subcategory",
+          "Brand",
+          "IsActive"
+        ]
+      },
+      "status": "approved",
+      "step": "distinct",
+      "table": "DimProduct"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-DimCustomer-distinct",
+      "justification": "Reduce the cleaned source to one row per dimension member.",
+      "origin": "config",
+      "params": {
+        "columns": [
+          "CustomerID",
+          "CustomerName",
+          "Segment",
+          "State",
+          "JoinDate"
+        ]
+      },
+      "status": "approved",
+      "step": "distinct",
+      "table": "DimCustomer"
+    },
+    {
+      "evidence_ids": [],
+      "id": "T-DimStore-distinct",
+      "justification": "Reduce the cleaned source to one row per dimension member.",
+      "origin": "config",
+      "params": {
+        "columns": [
+          "StoreID",
+          "StoreName",
+          "State",
+          "Region",
+          "StoreType"
+        ]
+      },
+      "status": "approved",
+      "step": "distinct",
+      "table": "DimStore"
+    },
+    {
+      "evidence_ids": [
+        "ev_uniqueness_1"
+      ],
+      "id": "T-fact-grain",
+      "justification": "Every source row is retained at the declared grain; no source records are removed.",
+      "origin": "config",
+      "params": {
+        "columns": [
+          "SalesID"
+        ]
+      },
+      "status": "approved",
+      "step": "grain",
+      "table": "FactSales"
+    }
+  ],
+  "validations": [
+    {
+      "actual": true,
+      "check": "IR structural validation",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "no unapproved decisions",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Sales_Raw: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Sales_Clean: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Product_Raw: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Product_Clean: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Customer_Raw: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Customer_Clean: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Store_Raw: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Store_Clean: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Returns_Raw: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "stg_Returns_Clean: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimProduct: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimProduct[ProductID] unique and non-null",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimProduct: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimCustomer: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimCustomer[CustomerID] unique and non-null",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimCustomer: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimStore: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimStore[StoreID] unique and non-null",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimStore: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactSales: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactSales grain ['SalesID'] unique",
+      "detail": "0 duplicate keys",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactSales: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate[Date] unique and non-null",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactReturns: columns present",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactReturns grain ['ReturnID'] unique",
+      "detail": "0 duplicate keys",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "FactReturns: M structure",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_SalesDate_DimDate: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_SalesDate_DimDate: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Product_DimProduct: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Product_DimProduct: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Customer_DimCustomer: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Customer_DimCustomer: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Store_DimStore: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactSales_Store_DimStore: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactReturns_Sales_FactSales: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactReturns_Sales_FactSales: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactReturns_ReturnDate_DimDate: no orphans",
+      "detail": "0 orphan values",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "relationship FactReturns_ReturnDate_DimDate: single direction, many-to-one",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate: contiguous daily dates",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate covers FactSales[SalesDate]",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    },
+    {
+      "actual": true,
+      "check": "DimDate covers FactReturns[ReturnDate]",
+      "detail": "",
+      "expected": true,
+      "status": "pass",
+      "tolerance": 0.0
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+/// Returns fact - one row per return record (ReturnID).
+table FactReturns
+	lineageTag: ac04a048-0f3d-5af5-bc03-f8cc3876b90b
+
+	/// Approved refunds only (excludes pending and rejected). Sale-date basis.
+	measure 'Approved Refund Amount' = CALCULATE(SUM(FactReturns[RefundAmountNGN]), KEEPFILTERS(FactReturns[ReturnStatus] = "Approved"))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 26fdeb21-49fc-590f-9249-b05cdd179301
+
+	/// Refunds awaiting a decision, reported separately. Sale-date basis.
+	measure 'Pending Refund Amount' = CALCULATE(SUM(FactReturns[RefundAmountNGN]), KEEPFILTERS(FactReturns[ReturnStatus] = "Pending"))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 2a63fdb9-bd90-54af-b716-63a82d08f41d
+
+	/// Rejected refund requests - excluded from approved refunds. Sale-date basis.
+	measure 'Rejected Refund Amount' = CALCULATE(SUM(FactReturns[RefundAmountNGN]), KEEPFILTERS(FactReturns[ReturnStatus] = "Rejected"))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 4e7f69e8-5e20-5685-9c1a-014aedb9217e
+
+	/// All refund requests regardless of status. Sale-date basis.
+	measure 'Refund Requested Amount' = SUM(FactReturns[RefundAmountNGN])
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 88eb05c8-ca46-548a-94e2-50e56ccd48a7
+
+	/// Number of return records. Sale-date basis.
+	measure 'Return Records' = COUNTROWS(FactReturns)
+		formatString: #,0
+		displayFolder: 07 Returns
+		lineageTag: b30dd78e-69a8-58fc-b82f-d3bbef62f0a3
+
+	/// Number of approved return records.
+	measure 'Approved Returns' = CALCULATE(COUNTROWS(FactReturns), KEEPFILTERS(FactReturns[ReturnStatus] = "Approved"))
+		formatString: #,0
+		displayFolder: 07 Returns
+		lineageTag: 57bec003-2dd0-5752-99f0-30c7452e5997
+
+	/// Number of return records awaiting a decision.
+	measure 'Pending Returns' = CALCULATE(COUNTROWS(FactReturns), KEEPFILTERS(FactReturns[ReturnStatus] = "Pending"))
+		formatString: #,0
+		displayFolder: 07 Returns
+		lineageTag: 8ea19fa2-8538-5573-8d52-bf0a1c3b796b
+
+	/// Number of rejected return records.
+	measure 'Rejected Returns' = CALCULATE(COUNTROWS(FactReturns), KEEPFILTERS(FactReturns[ReturnStatus] = "Rejected"))
+		formatString: #,0
+		displayFolder: 07 Returns
+		lineageTag: bb2ee2b7-7d55-5dda-942e-e6d1081f314c
+
+	/// Units returned.
+	measure 'Returned Units' = SUM(FactReturns[QuantityReturned])
+		formatString: #,0
+		displayFolder: 07 Returns
+		lineageTag: d0ee460c-b526-5d34-bf75-d4b1f6cf7d47
+
+	/// Distinct returned SalesID / distinct SalesID. Cohort view: returns are attributed to the sale date, so the rate is never inflated by returns of sales outside the period.
+	measure 'Return Rate' = DIVIDE(DISTINCTCOUNT(FactReturns[SalesID]), [Sales Transactions])
+		formatString: 0.0%
+		displayFolder: 07 Returns
+		lineageTag: 6e9559b4-0889-54e4-9c0a-ac0f2096d367
+
+	/// Return rate for the same sales period last year.
+	measure 'Return Rate PY' =
+			VAR _ls = [Last Sales Date]
+			VAR _dates = FILTER(VALUES(DimDate[Date]), DimDate[Date] <= _ls)
+			RETURN
+			    IF(MIN(DimDate[Date]) > _ls, BLANK(), CALCULATE([Return Rate], SAMEPERIODLASTYEAR(_dates)))
+		formatString: 0.0%
+		displayFolder: 07 Returns
+		lineageTag: a4da0b9a-9876-52e5-acbc-cc0828870e44
+
+	/// Change in return rate versus last year, in percentage points.
+	measure 'Return Rate YoY Δ' = IF(ISBLANK([Return Rate PY]) || ISBLANK([Return Rate]), BLANK(), [Return Rate] - [Return Rate PY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 07 Returns
+		lineageTag: a95d6033-3223-557b-96ec-d60af08c9674
+
+	/// Approved share of decided returns (pending excluded).
+	measure 'Approval Rate %' = DIVIDE([Approved Returns], [Approved Returns] + [Rejected Returns])
+		formatString: 0.0%
+		displayFolder: 07 Returns
+		lineageTag: d1b72529-6456-5480-a1bf-968917feeb34
+
+	/// Approved refunds as a share of net sales for the same sales.
+	measure 'Refund % of Sales' = DIVIDE([Approved Refund Amount], [Total Sales])
+		formatString: 0.00%
+		displayFolder: 07 Returns
+		lineageTag: 0f7e1d50-29b1-5147-af73-4f9ff9e01847
+
+	/// Average refund requested per return record, NGN.
+	measure 'Average Refund per Return' = DIVIDE([Refund Requested Amount], [Return Records])
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 4956a21f-2159-5b27-8e91-4974a13e1a52
+
+	/// Average days between the sale and the return.
+	measure 'Average Days to Return' = AVERAGEX(FactReturns, DATEDIFF(RELATED(FactSales[SalesDate]), FactReturns[ReturnDate], DAY))
+		formatString: #,0.0
+		displayFolder: 07 Returns
+		lineageTag: 061f3e2c-1c7f-5318-84cc-f68e63b110fa
+
+	/// Original net sales value of transactions that were returned (each sale counted once).
+	measure 'Returned Sales Value' = CALCULATE([Total Sales], FactReturns)
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: e0d5d4de-d391-5e78-8ddf-1ae5ee85e25d
+
+	/// Clearly labelled net-of-returns view: net sales less approved refunds on the same sales. Pending and rejected are not deducted.
+	measure 'Net Sales After Approved Refunds' = [Total Sales] - [Approved Refund Amount]
+		formatString: "₦"#,0
+		displayFolder: 07 Returns
+		lineageTag: 5f9fdfb0-2fcf-52aa-8da1-b5e4fecd735a
+
+	/// Return records dated by ReturnDate (activates the inactive ReturnDate relationship and disables the sale-date path).
+	measure 'Return Records (Return Date)' = CALCULATE([Return Records], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: #,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: 58ca7e4b-0726-51c1-b581-8f23c5fc5196
+
+	/// All refund requests dated by ReturnDate.
+	measure 'Refund Requested (Return Date)' = CALCULATE([Refund Requested Amount], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: 25d2ecb4-cc01-520d-8779-7e66de5bcbae
+
+	/// Approved refunds dated by ReturnDate.
+	measure 'Approved Refunds (Return Date)' = CALCULATE([Approved Refund Amount], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: d91b77df-67f4-5e56-aba9-29e522fd06f7
+
+	/// Pending refunds dated by ReturnDate.
+	measure 'Pending Refunds (Return Date)' = CALCULATE([Pending Refund Amount], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: 1584644e-4c8f-52c3-95ae-588d5ceeb4ad
+
+	/// Rejected refunds dated by ReturnDate.
+	measure 'Rejected Refunds (Return Date)' = CALCULATE([Rejected Refund Amount], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: "₦"#,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: ee32f3b8-15f9-550a-ac01-79cf5072cd5c
+
+	/// Units returned, dated by ReturnDate.
+	measure 'Returned Units (Return Date)' = CALCULATE([Returned Units], USERELATIONSHIP(FactReturns[ReturnDate], DimDate[Date]), CROSSFILTER(FactSales[SalesDate], DimDate[Date], NONE))
+		formatString: #,0
+		displayFolder: 07 Returns\Return-Date Basis
+		lineageTag: 9ad4cef8-024c-5ac9-9b27-e04eb1f493e5
+
+	/// Return rate change label (lower is better).
+	measure 'KPI Return Rate Label' =
+			VAR _d = [Return Rate YoY Δ]
+			RETURN
+			    IF(ISBLANK(_d), "No prior-period comparison", IF(_d > 0, "▲ ", "▼ ") & FORMAT(ABS(_d) * 100, "0.0") & " pts vs prior year")
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 70775387-0cd3-5f53-b0ad-f8d76ae893e4
+
+	/// Pending returns label.
+	measure 'KPI Pending Label' = FORMAT([Pending Returns], "#,0") & " awaiting decision"
+		displayFolder: 08 Labels & Narrative
+		lineageTag: b825555c-60e8-5c5f-a50c-3e56b1ec7b1b
+
+	/// Approval rate label.
+	measure 'KPI Approval Label' = FORMAT([Approval Rate %], "0%") & " approval rate"
+		displayFolder: 08 Labels & Narrative
+		lineageTag: 975f5ec6-15a5-5eeb-84c4-ca7765d5d048
+
+	/// Status colour for return rate change (a rise is bad).
+	measure 'CF Return Rate Color' =
+			VAR _g = [Return Rate YoY Δ]
+			RETURN
+			    IF(ISBLANK(_g), "#8C9AB5", IF(_g >= 0, "#FF6B7A", "#2DD4A3"))
+		isHidden
+		displayFolder: 09 Formatting
+		lineageTag: 1d25f8d7-773a-5ac2-89eb-1423da86a744
+
+	column ReturnID
+		dataType: string
+		isHidden
+		isUnique
+		isKey
+		isNullable: false
+		lineageTag: ccb67337-99bd-5e63-98fb-1496ee9a6733
+		summarizeBy: none
+		sourceColumn: ReturnID
+
+	column SalesID
+		dataType: string
+		isHidden
+		isNullable: false
+		lineageTag: b8df8af3-62cb-543e-b7e4-c1a1c18b1855
+		summarizeBy: none
+		sourceColumn: SalesID
+
+	column ReturnDate
+		dataType: dateTime
+		isNullable: false
+		lineageTag: ad60c180-ecc8-5da0-bfd8-ac72cfa0c598
+		summarizeBy: none
+		sourceColumn: ReturnDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column QuantityReturned
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		lineageTag: 829ba2ae-3fc0-5ab4-952e-d1983b8e066f
+		summarizeBy: sum
+		sourceColumn: QuantityReturned
+
+	column RefundAmountNGN
+		dataType: decimal
+		isNullable: false
+		lineageTag: c8e1dc59-b412-5314-afe9-0d5771ed9fa0
+		summarizeBy: sum
+		sourceColumn: RefundAmountNGN
+
+	column ReturnReason
+		dataType: string
+		isNullable: false
+		lineageTag: 18db4c9c-ab1d-553b-8f8e-5e66a901c9e3
+		summarizeBy: none
+		sourceColumn: ReturnReason
+
+	column ReturnStatus
+		dataType: string
+		isNullable: false
+		lineageTag: 5316e416-8fb1-50ad-955a-6373a36ca3a4
+		summarizeBy: none
+		sourceColumn: ReturnStatus
+
+	partition FactReturns = m
+		mode: import
+		source =
+				let
+				    // Grain: ReturnID. All source rows are retained.
+				    Source = stg_Returns_Clean,
+				    Selected = Table.SelectColumns(Source, {"ReturnID", "SalesID", "ReturnDate", "QuantityReturned", "RefundAmountNGN", "ReturnReason", "ReturnStatus"}),
+				    Sorted = Table.Sort(Selected, {{"ReturnID", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

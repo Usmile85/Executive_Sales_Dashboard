@@ -1,0 +1,54 @@
+/// Store dimension - one row per StoreID.
+table DimStore
+	lineageTag: 15cddd14-8033-50e3-80d3-d6e055fc9f59
+
+	column StoreID
+		dataType: string
+		isUnique
+		isKey
+		isNullable: false
+		lineageTag: 8dc29ec5-ce5d-5a1f-aff8-4f683d7a8920
+		summarizeBy: none
+		sourceColumn: StoreID
+
+	column StoreName
+		dataType: string
+		isNullable: false
+		lineageTag: 2899149b-2fbf-53a7-8384-75dcd3483a1d
+		summarizeBy: none
+		sourceColumn: StoreName
+
+	column State
+		dataType: string
+		isNullable: false
+		lineageTag: cfea1c44-67c5-599c-b68d-3cd81268a754
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		isNullable: false
+		lineageTag: 5fea8c06-83b0-58c5-a802-c724a6f94ea0
+		summarizeBy: none
+		sourceColumn: Region
+
+	column StoreType
+		dataType: string
+		isNullable: false
+		lineageTag: ed7dcece-71ee-5547-bec9-5560837a9e56
+		summarizeBy: none
+		sourceColumn: StoreType
+
+	partition DimStore = m
+		mode: import
+		source =
+				let
+				    Source = stg_Store_Clean,
+				    Selected = Table.SelectColumns(Source, {"StoreID", "StoreName", "State", "Region", "StoreType"}),
+				    Distinct = Table.Distinct(Selected),
+				    Sorted = Table.Sort(Distinct, {{"StoreID", Order.Ascending}, {"StoreName", Order.Ascending}, {"State", Order.Ascending}, {"Region", Order.Ascending}, {"StoreType", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+
