@@ -1,0 +1,13 @@
+﻿StoreID,StoreName,State,Region,StoreType
+S001,Retail Store 01,Lagos,North Central,Flagship
+S002,Retail Store 02,Abuja,North West,Standard
+S003,Retail Store 03,Kano,South South,Standard
+S004,Retail Store 04,Rivers,South East,Flagship
+S005,Retail Store 05,Oyo,South West,Standard
+S006,Retail Store 06,Kaduna,North Central,Standard
+S007,Retail Store 07,Enugu,North West,Standard
+S008,Retail Store 08,Ogun,South South,Flagship
+S009,Retail Store 09,Lagos,South East,Standard
+S010,Retail Store 10,Abuja,South West,Standard
+S011,Retail Store 11,Kano,North Central,Standard
+S012,Retail Store 12,Rivers,North West,Standard

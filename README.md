@@ -150,6 +150,7 @@ The ETL uses a two-stage Power Query pattern — a **raw** stage that loads ever
 ├── RetailOps.pbip                 # Open this in Power BI Desktop
 ├── RetailOps.Report/              # Report definition (PBIR JSON: pages, visuals, theme)
 ├── RetailOps.SemanticModel/       # Semantic model (TMDL: tables, measures, relationships)
+├── data/                          # Source CSVs (fictional sample data)
 ├── docs/                          # Data dictionary, DAX reference, rules, validation
 ├── screenshots/                   # Report page images used in this README
 └── model.ir.json                  # Model build specification
@@ -160,7 +161,10 @@ The ETL uses a two-stage Power Query pattern — a **raw** stage that loads ever
 1. Install a recent version of **Power BI Desktop** (with PBIP support enabled).
 2. Clone this repository.
 3. Open `RetailOps.pbip`.
-4. The source CSVs are not included. Go to **Transform data → Edit parameters**, set **`p_SourceFolder`** to a folder containing `FactSales.csv`, `FactReturns.csv`, `DimProduct.csv`, `DimCustomer.csv` and `DimStore.csv` (column layouts are in [`docs/Data_Dictionary.md`](docs/Data_Dictionary.md)), then **Refresh**.
+4. Go to **Transform data → Edit parameters** and set **`p_SourceFolder`** to the full path of this repo's [`data/`](data) folder on your machine (for example `C:\Projects\Executive_Sales_Dashboard\data`).
+5. Click **Refresh**.
+
+The five source CSVs (`FactSales`, `FactReturns`, `DimProduct`, `DimCustomer`, `DimStore`) are in [`data/`](data); column layouts are described in [`docs/Data_Dictionary.md`](docs/Data_Dictionary.md).
 
 ## Documentation
 

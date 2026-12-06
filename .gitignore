@@ -16,10 +16,6 @@
 *.tmp
 ~$*
 
-# Raw source data is not part of this repo (see README > How to run)
-Data/
-*.csv
-
 # ---------------------------------------------------------------
 # OS / editor noise
 # ---------------------------------------------------------------
