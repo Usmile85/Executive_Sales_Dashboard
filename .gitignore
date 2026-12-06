@@ -1,2 +1,30 @@
+# ---------------------------------------------------------------
+# Power BI Project (PBIP) - files that are local to each machine
+# ---------------------------------------------------------------
+
+# User/machine-specific settings written by Power BI Desktop
 **/.pbi/localSettings.json
+
+# Cached data model (binary, large, contains imported data)
 **/.pbi/cache.abf
+
+# Desktop editor state (open tabs, diagram zoom, etc.)
+**/.pbi/editorSettings.json
+
+# Desktop backups and temp files
+*.pbix.bak
+*.tmp
+~$*
+
+# Raw source data is not part of this repo (see README > How to run)
+Data/
+*.csv
+
+# ---------------------------------------------------------------
+# OS / editor noise
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
